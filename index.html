@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>كورة لايف</title>
+<title>كورة لايف | النتائج والأخبار العالمية</title>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
@@ -15,7 +15,8 @@ header{background:#1e293b;border-bottom:1px solid #334155;padding:1rem;display:f
 .ticker{background:#059669;padding:.4rem 1rem;font-size:.85rem;display:flex;align-items:center;gap:8px}
 .badge{background:#ef4444;padding:2px 6px;border-radius:4px;font-weight:700;font-size:.75rem}
 .wrap{max-width:1100px;margin:1.5rem auto;padding:0 1rem}
-.title{font-size:1.2rem;font-weight:700;margin:1.5rem 0 1rem;padding-right:8px;border-right:4px solid #10b981}
+.title{font-size:1.2rem;font-weight:700;margin:1.5rem 0 1rem;padding-right:8px;border-right:4px solid #10b981;display:flex;justify-content:space-between;align-items:center}
+.api-status{font-size:.75rem;color:#10b981;font-weight:400}
 .tabs{display:flex;gap:.5rem;margin-bottom:1rem}
 .btn{background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:.5rem 1rem;border-radius:8px;font-weight:700;cursor:pointer}
 .btn.active{background:#10b981;color:#fff;border-color:#10b981}
@@ -23,9 +24,9 @@ header{background:#1e293b;border-bottom:1px solid #334155;padding:1rem;display:f
 .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1rem}
 .m-top{display:flex;justify-content:space-between;font-size:.8rem;color:#94a3b8;border-bottom:1px solid #334155;padding-bottom:.4rem;margin-bottom:.8rem}
 .live{color:#ef4444;font-weight:700}
-.teams{display:flex;justify-content:space-between;align-items:center;font-weight:700}
-.score{background:#0f172a;padding:.3rem .8rem;border-radius:6px;color:#10b981}
-.news-img{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:.6rem}
+.teams{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.95rem}
+.score{background:#0f172a;padding:.3rem .8rem;border-radius:6px;color:#10b981;white-space:nowrap}
+.news-img{width:100%;height:160px;object-fit:cover;border-radius:8px;margin-bottom:.6rem;background:#334155}
 table{width:100%;border-collapse:collapse;text-align:center;font-size:.9rem}
 th,td{padding:.6rem .3rem;border-bottom:1px solid #334155}
 th{color:#94a3b8}
@@ -44,18 +45,21 @@ th{color:#94a3b8}
 
 <div class="ticker">
   <span class="badge">عاجل</span>
-  <marquee direction="right">تحديثات مستمرة لنتائج المباريات العالمية وجدول الترتيب لحظة بلحظة</marquee>
+  <marquee direction="right">تغطية حية ومباشرة لأهم مباريات كرة القدم العالمية وجداول الترتيب المحدثة</marquee>
 </div>
 
 <div class="wrap">
-  <div class="title" id="m">مركز المباريات</div>
+  <div class="title" id="m">
+    <span>مركز المباريات العالمية</span>
+    <span class="api-status" id="api-badge">جاري جلب البيانات الحية...</span>
+  </div>
   <div class="tabs">
-    <button class="btn active" onclick="showM('today',this)">مباريات اليوم</button>
-    <button class="btn" onclick="showM('tomorrow',this)">مباريات الغد</button>
+    <button class="btn active" onclick="loadMatches('live',this)">مباريات حية / اليوم</button>
+    <button class="btn" onclick="loadMatches('upcoming',this)">المباريات القادمة</button>
   </div>
   <div class="grid" id="m-box"></div>
 
-  <div class="title" id="n">أحدث الأخبار</div>
+  <div class="title" id="n">أحدث الأخبار الرياضية</div>
   <div class="grid" id="n-box"></div>
 
   <div class="title" id="s">جدول الترتيب</div>
@@ -68,45 +72,97 @@ th{color:#94a3b8}
 </div>
 
 <script>
-const mData={
-  today:[
+// بيانات احتياطية في حال عدم توفر اتصال بالـ API
+const fallbackMatches = {
+  live: [
     {l:"دوري أبطال أوروبا",s:"مباشر 68'",live:true,h:"ريال مدريد",a:"بايرن ميونخ",r:"2 - 1"},
-    {l:"الدوري الإنجليزي",s:"انتهت",live:false,h:"ليفربول",a:"أرسنال",r:"1 - 1"},
-    {l:"الدوري الإسباني",s:"22:00",live:false,h:"برشلونة",a:"أتلتيكو",r:"VS"}
+    {l:"الدوري الإنجليزي",s:"انتهت",live:false,h:"ليفربول",a:"أرسنال",r:"1 - 1"}
   ],
-  tomorrow:[
-    {l:"الدوري الإنجليزي",s:"19:30",live:false,h:"مان سيتي",a:"تشيلسي",r:"VS"},
+  upcoming: [
+    {l:"الدوري الإسباني",s:"22:00",live:false,h:"برشلونة",a:"أتلتيكو",r:"VS"},
     {l:"الدوري الإيطالي",s:"21:45",live:false,h:"إنتر ميلان",a:"يوفنتوس",r:"VS"}
   ]
 };
-const nData=[
-  {t:"دوري الأبطال",h:"ليلة مثيرة في ربع نهائي دوري أبطال أوروبا",img:"https://unsplash.com"},
-  {t:"الانتقالات",h:"الأندية الكبرى تبدأ التحرك لتدعيم صفوفها",img:"https://unsplash.com"}
-];
-const sData=[
-  {p:1,t:"ريال مدريد",pl:28,pt:69},
-  {p:2,t:"برشلونة",pl:28,pt:64},
-  {p:3,t:"أتلتيكو مدريد",pl:28,pt:58},
-  {p:4,t:"أتلتيك بيلباو",pl:28,pt:54}
+
+// جلب المباريات الحقيقية من API مجاني (TheSportsDB)
+async function loadMatches(type, btn) {
+  if(btn){
+    document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const box = document.getElementById('m-box');
+  const badge = document.getElementById('api-badge');
+  
+  try {
+    // جلب مباريات الدوري الإنجليزي الممتاز كمثال حي ومجاني بدون مفتاح
+    const endpoint = type === 'live' 
+      ? 'https://thesportsdb.com'
+      : 'https://thesportsdb.com';
+      
+    const res = await fetch(endpoint);
+    const data = await res.json();
+    
+    if(data && data.events) {
+      badge.innerText = "● متصل بالبث الحي للنتائج";
+      const list = data.events.slice(0, 6);
+      box.innerHTML = list.map(m => `
+        <div class="card">
+          <div class="m-top">
+            <span>${m.strLeague}</span>
+            <span>${m.dateEvent}</span>
+          </div>
+          <div class="teams">
+            <span>${m.strHomeTeam}</span>
+            <span class="score">${m.intHomeScore !== null ? m.intHomeScore + ' - ' + m.intAwayScore : (m.strTime ? m.strTime.slice(0,5) : 'VS')}</span>
+            <span>${m.strAwayTeam}</span>
+          </div>
+        </div>`).join('');
+    } else {
+      throw new Error("No data");
+    }
+  } catch (e) {
+    badge.innerText = "● عرض البيانات المحفوظة";
+    box.innerHTML = fallbackMatches[type].map(x=>`
+      <div class="card">
+        <div class="m-top"><span>${x.l}</span><span class="${x.live?'live':''}">${x.s}</span></div>
+        <div class="teams"><span>${x.h}</span><span class="score">${x.r}</span><span>${x.a}</span></div>
+      </div>`).join('');
+  }
+}
+
+// صور أخبار موثوقة مع صورة بديلة تلقائية عند فشل التحميل
+const nData = [
+  {
+    t:"دوري الأبطال",
+    h:"ليلة كروية مثيرة في الأدوار الإقصائية لدوري أبطال أوروبا",
+    img:"https://pexels.com"
+  },
+  {
+    t:"الملاعب العالمية",
+    h:"استعدادات مكثفة للأندية الكبرى قبل انطلاق الجولات الحاسمة",
+    img:"https://pexels.com"
+  }
 ];
 
-function showM(d,btn){
-  if(btn){document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-  document.getElementById('m-box').innerHTML=mData[d].map(x=>`
-    <div class="card">
-      <div class="m-top"><span>${x.l}</span><span class="${x.live?'live':''}">${x.s}</span></div>
-      <div class="teams"><span>${x.h}</span><span class="score">${x.r}</span><span>${x.a}</span></div>
-    </div>`).join('');
-}
-document.getElementById('n-box').innerHTML=nData.map(x=>`
+document.getElementById('n-box').innerHTML = nData.map(x=>`
   <div class="card">
-    <img src="${x.img}" class="news-img">
+    <img src="${x.img}" class="news-img" onerror="this.src='https://placehold.co'">
     <div style="color:#10b981;font-size:.8rem;font-weight:700">${x.t}</div>
     <div style="font-weight:700;margin-top:4px">${x.h}</div>
   </div>`).join('');
-document.getElementById('s-box').innerHTML=sData.map(x=>`
+
+const sData = [
+  {p:1,t:"ليفربول",pl:28,pt:67},
+  {p:2,t:"أرسنال",pl:28,pt:64},
+  {p:3,t:"مانشستر سيتي",pl:28,pt:63},
+  {p:4,t:"أستون فيلا",pl:28,pt:55}
+];
+
+document.getElementById('s-box').innerHTML = sData.map(x=>`
   <tr><td>${x.p}</td><td style="text-align:right;font-weight:700">${x.t}</td><td>${x.pl}</td><td style="color:#10b981;font-weight:700">${x.pt}</td></tr>`).join('');
-showM('today');
+
+loadMatches('live');
 </script>
 </body>
 </html>
+
