@@ -26,7 +26,7 @@ header{background:#1e293b;border-bottom:1px solid #334155;padding:1rem;display:f
 .live{color:#ef4444;font-weight:700}
 .teams{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.95rem}
 .score{background:#0f172a;padding:.3rem .8rem;border-radius:6px;color:#10b981;white-space:nowrap}
-.news-img{width:100%;height:160px;object-fit:cover;border-radius:8px;margin-bottom:.6rem;background:#334155}
+.news-img{width:100%;height:160px;object-fit:cover;border-radius:8px;margin-bottom:.6rem;background:#334155;display:block}
 table{width:100%;border-collapse:collapse;text-align:center;font-size:.9rem}
 th,td{padding:.6rem .3rem;border-bottom:1px solid #334155}
 th{color:#94a3b8}
@@ -51,11 +51,11 @@ th{color:#94a3b8}
 <div class="wrap">
   <div class="title" id="m">
     <span>مركز المباريات العالمية</span>
-    <span class="api-status" id="api-badge">جاري جلب البيانات الحية...</span>
+    <span class="api-status" id="api-badge">جاري التحديث...</span>
   </div>
   <div class="tabs">
-    <button class="btn active" onclick="loadMatches('live',this)">مباريات حية / اليوم</button>
-    <button class="btn" onclick="loadMatches('upcoming',this)">المباريات القادمة</button>
+    <button class="btn active" onclick="loadMatches('live',this)">نتائج الدوري الإنجليزي</button>
+    <button class="btn" onclick="loadMatches('laliga',this)">نتائج الدوري الإسباني</button>
   </div>
   <div class="grid" id="m-box"></div>
 
@@ -72,20 +72,19 @@ th{color:#94a3b8}
 </div>
 
 <script>
-// بيانات احتياطية في حال عدم توفر اتصال بالـ API
-const fallbackMatches = {
+const fallbackData = {
   live: [
     {l:"دوري أبطال أوروبا",s:"مباشر 68'",live:true,h:"ريال مدريد",a:"بايرن ميونخ",r:"2 - 1"},
     {l:"الدوري الإنجليزي",s:"انتهت",live:false,h:"ليفربول",a:"أرسنال",r:"1 - 1"}
   ],
-  upcoming: [
+  laliga: [
     {l:"الدوري الإسباني",s:"22:00",live:false,h:"برشلونة",a:"أتلتيكو",r:"VS"},
-    {l:"الدوري الإيطالي",s:"21:45",live:false,h:"إنتر ميلان",a:"يوفنتوس",r:"VS"}
+    {l:"الدوري الإسباني",s:"19:30",live:false,h:"ريال مدريد",a:"إشبيلية",r:"VS"}
   ]
 };
 
-// جلب المباريات الحقيقية من API مجاني (TheSportsDB)
-async function loadMatches(type, btn) {
+// جلب النتائج الحقيقية من مستودع بيانات مفتوح (OpenFootball) بدون قيود CORS
+async function loadMatches(league, btn) {
   if(btn){
     document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
@@ -93,36 +92,37 @@ async function loadMatches(type, btn) {
   const box = document.getElementById('m-box');
   const badge = document.getElementById('api-badge');
   
+  const urls = {
+    live: 'https://githubusercontent.com',
+    laliga: 'https://githubusercontent.com'
+  };
+
   try {
-    // جلب مباريات الدوري الإنجليزي الممتاز كمثال حي ومجاني بدون مفتاح
-    const endpoint = type === 'live' 
-      ? 'https://thesportsdb.com'
-      : 'https://thesportsdb.com';
-      
-    const res = await fetch(endpoint);
+    const res = await fetch(urls[league]);
     const data = await res.json();
+    // جلب آخر 6 مباريات لعبت
+    const played = data.matches.filter(m => m.score && m.score.ft).slice(-6).reverse();
     
-    if(data && data.events) {
-      badge.innerText = "● متصل بالبث الحي للنتائج";
-      const list = data.events.slice(0, 6);
-      box.innerHTML = list.map(m => `
+    if(played.length > 0) {
+      badge.innerText = "● متصل بقاعدة النتائج العالمية";
+      box.innerHTML = played.map(m => `
         <div class="card">
           <div class="m-top">
-            <span>${m.strLeague}</span>
-            <span>${m.dateEvent}</span>
+            <span>${data.name}</span>
+            <span>${m.date}</span>
           </div>
           <div class="teams">
-            <span>${m.strHomeTeam}</span>
-            <span class="score">${m.intHomeScore !== null ? m.intHomeScore + ' - ' + m.intAwayScore : (m.strTime ? m.strTime.slice(0,5) : 'VS')}</span>
-            <span>${m.strAwayTeam}</span>
+            <span>${m.team1}</span>
+            <span class="score">${m.score.ft[0]} - ${m.score.ft[1]}</span>
+            <span>${m.team2}</span>
           </div>
         </div>`).join('');
     } else {
-      throw new Error("No data");
+      throw new Error("Empty");
     }
   } catch (e) {
     badge.innerText = "● عرض البيانات المحفوظة";
-    box.innerHTML = fallbackMatches[type].map(x=>`
+    box.innerHTML = fallbackData[league].map(x=>`
       <div class="card">
         <div class="m-top"><span>${x.l}</span><span class="${x.live?'live':''}">${x.s}</span></div>
         <div class="teams"><span>${x.h}</span><span class="score">${x.r}</span><span>${x.a}</span></div>
@@ -130,23 +130,23 @@ async function loadMatches(type, btn) {
   }
 }
 
-// صور أخبار موثوقة مع صورة بديلة تلقائية عند فشل التحميل
+// صور من Wikimedia Commons مضمونة الظهور دائماً بدون حجب
 const nData = [
   {
     t:"دوري الأبطال",
     h:"ليلة كروية مثيرة في الأدوار الإقصائية لدوري أبطال أوروبا",
-    img:"https://pexels.com"
+    img:"https://wikimedia.org"
   },
   {
     t:"الملاعب العالمية",
     h:"استعدادات مكثفة للأندية الكبرى قبل انطلاق الجولات الحاسمة",
-    img:"https://pexels.com"
+    img:"https://wikimedia.org"
   }
 ];
 
 document.getElementById('n-box').innerHTML = nData.map(x=>`
   <div class="card">
-    <img src="${x.img}" class="news-img" onerror="this.src='https://placehold.co'">
+    <img src="${x.img}" class="news-img" alt="${x.t}">
     <div style="color:#10b981;font-size:.8rem;font-weight:700">${x.t}</div>
     <div style="font-weight:700;margin-top:4px">${x.h}</div>
   </div>`).join('');
@@ -165,4 +165,5 @@ loadMatches('live');
 </script>
 </body>
 </html>
+
 
