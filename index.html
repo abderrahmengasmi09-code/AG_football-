@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كورة لايف</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+body{background:#0f172a;color:#f8fafc;line-height:1.6}
+header{background:#1e293b;border-bottom:1px solid #334155;padding:1rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:1.3rem;font-weight:800;color:#10b981;text-decoration:none}
+.nav{display:flex;gap:1rem;list-style:none}
+.nav a{color:#fff;text-decoration:none;font-size:.9rem}
+.ticker{background:#059669;padding:.4rem 1rem;font-size:.85rem;display:flex;align-items:center;gap:8px}
+.badge{background:#ef4444;padding:2px 6px;border-radius:4px;font-weight:700;font-size:.75rem}
+.wrap{max-width:1100px;margin:1.5rem auto;padding:0 1rem}
+.title{font-size:1.2rem;font-weight:700;margin:1.5rem 0 1rem;padding-right:8px;border-right:4px solid #10b981}
+.tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.btn{background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:.5rem 1rem;border-radius:8px;font-weight:700;cursor:pointer}
+.btn.active{background:#10b981;color:#fff;border-color:#10b981}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1rem}
+.m-top{display:flex;justify-content:space-between;font-size:.8rem;color:#94a3b8;border-bottom:1px solid #334155;padding-bottom:.4rem;margin-bottom:.8rem}
+.live{color:#ef4444;font-weight:700}
+.teams{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score{background:#0f172a;padding:.3rem .8rem;border-radius:6px;color:#10b981}
+.news-img{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:.6rem}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:.9rem}
+th,td{padding:.6rem .3rem;border-bottom:1px solid #334155}
+th{color:#94a3b8}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo">⚽ كورة لايف</a>
+  <ul class="nav">
+    <li><a href="#m">المباريات</a></li>
+    <li><a href="#n">الأخبار</a></li>
+    <li><a href="#s">الترتيب</a></li>
+  </ul>
+</header>
+
+<div class="ticker">
+  <span class="badge">عاجل</span>
+  <marquee direction="right">تحديثات مستمرة لنتائج المباريات العالمية وجدول الترتيب لحظة بلحظة</marquee>
+</div>
+
+<div class="wrap">
+  <div class="title" id="m">مركز المباريات</div>
+  <div class="tabs">
+    <button class="btn active" onclick="showM('today',this)">مباريات اليوم</button>
+    <button class="btn" onclick="showM('tomorrow',this)">مباريات الغد</button>
+  </div>
+  <div class="grid" id="m-box"></div>
+
+  <div class="title" id="n">أحدث الأخبار</div>
+  <div class="grid" id="n-box"></div>
+
+  <div class="title" id="s">جدول الترتيب</div>
+  <div class="card">
+    <table>
+      <thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>نقاط</th></tr></thead>
+      <tbody id="s-box"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const mData={
+  today:[
+    {l:"دوري أبطال أوروبا",s:"مباشر 68'",live:true,h:"ريال مدريد",a:"بايرن ميونخ",r:"2 - 1"},
+    {l:"الدوري الإنجليزي",s:"انتهت",live:false,h:"ليفربول",a:"أرسنال",r:"1 - 1"},
+    {l:"الدوري الإسباني",s:"22:00",live:false,h:"برشلونة",a:"أتلتيكو",r:"VS"}
+  ],
+  tomorrow:[
+    {l:"الدوري الإنجليزي",s:"19:30",live:false,h:"مان سيتي",a:"تشيلسي",r:"VS"},
+    {l:"الدوري الإيطالي",s:"21:45",live:false,h:"إنتر ميلان",a:"يوفنتوس",r:"VS"}
+  ]
+};
+const nData=[
+  {t:"دوري الأبطال",h:"ليلة مثيرة في ربع نهائي دوري أبطال أوروبا",img:"https://unsplash.com"},
+  {t:"الانتقالات",h:"الأندية الكبرى تبدأ التحرك لتدعيم صفوفها",img:"https://unsplash.com"}
+];
+const sData=[
+  {p:1,t:"ريال مدريد",pl:28,pt:69},
+  {p:2,t:"برشلونة",pl:28,pt:64},
+  {p:3,t:"أتلتيكو مدريد",pl:28,pt:58},
+  {p:4,t:"أتلتيك بيلباو",pl:28,pt:54}
+];
+
+function showM(d,btn){
+  if(btn){document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+  document.getElementById('m-box').innerHTML=mData[d].map(x=>`
+    <div class="card">
+      <div class="m-top"><span>${x.l}</span><span class="${x.live?'live':''}">${x.s}</span></div>
+      <div class="teams"><span>${x.h}</span><span class="score">${x.r}</span><span>${x.a}</span></div>
+    </div>`).join('');
+}
+document.getElementById('n-box').innerHTML=nData.map(x=>`
+  <div class="card">
+    <img src="${x.img}" class="news-img">
+    <div style="color:#10b981;font-size:.8rem;font-weight:700">${x.t}</div>
+    <div style="font-weight:700;margin-top:4px">${x.h}</div>
+  </div>`).join('');
+document.getElementById('s-box').innerHTML=sData.map(x=>`
+  <tr><td>${x.p}</td><td style="text-align:right;font-weight:700">${x.t}</td><td>${x.pl}</td><td style="color:#10b981;font-weight:700">${x.pt}</td></tr>`).join('');
+showM('today');
+</script>
+</body>
+</html>
