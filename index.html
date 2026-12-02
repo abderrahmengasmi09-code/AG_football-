@@ -1,168 +1,152 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="google-site-verification" content="mUe4nWW9PYYRXvyHPbq7j0YwkCupjMDGCetMTQ82fOU" />
 <meta charset="UTF-8">
+<meta name="google-site-verification" content="ضع_كود_التحقق_الخاص_بك_هنا_او_اترك_القديم" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>كورة لايف | النتائج والأخبار العالمية</title>
+<title>كورة لايف | الأخبار العالمية والأفريقية والآسيوية</title>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
+:root{--primary:#10b981;--primary-dark:#059669;--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--live:#ef4444}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
-body{background:#0f172a;color:#f8fafc;line-height:1.6}
-header{background:#1e293b;border-bottom:1px solid #334155;padding:1rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{font-size:1.3rem;font-weight:800;color:#10b981;text-decoration:none}
+body{background:var(--bg);color:var(--text);line-height:1.6}
+header{background:var(--card);border-bottom:1px solid var(--border);padding:1rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+.logo{font-size:1.3rem;font-weight:800;color:var(--primary);text-decoration:none}
 .nav{display:flex;gap:1rem;list-style:none}
-.nav a{color:#fff;text-decoration:none;font-size:.9rem}
-.ticker{background:#059669;padding:.4rem 1rem;font-size:.85rem;display:flex;align-items:center;gap:8px}
-.badge{background:#ef4444;padding:2px 6px;border-radius:4px;font-weight:700;font-size:.75rem}
-.wrap{max-width:1100px;margin:1.5rem auto;padding:0 1rem}
-.title{font-size:1.2rem;font-weight:700;margin:1.5rem 0 1rem;padding-right:8px;border-right:4px solid #10b981;display:flex;justify-content:space-between;align-items:center}
-.api-status{font-size:.75rem;color:#10b981;font-weight:400}
-.tabs{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
-.btn{background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:.5rem 1rem;border-radius:8px;font-weight:700;cursor:pointer}
-.btn.active{background:#10b981;color:#fff;border-color:#10b981}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
-.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1rem}
-.m-top{display:flex;justify-content:space-between;font-size:.8rem;color:#94a3b8;border-bottom:1px solid #334155;padding-bottom:.4rem;margin-bottom:.8rem}
-.live{color:#ef4444;font-weight:700}
-.teams{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.95rem}
-.score{background:#0f172a;padding:.3rem .8rem;border-radius:6px;color:#10b981;white-space:nowrap}
-.news-banner{width:100%;height:140px;border-radius:8px;margin-bottom:.8rem;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,#064e3b,#0f172a);border:1px solid #334155}
-table{width:100%;border-collapse:collapse;text-align:center;font-size:.9rem}
-th,td{padding:.6rem .3rem;border-bottom:1px solid #334155}
-th{color:#94a3b8}
+.nav a{color:var(--text);text-decoration:none;font-size:.9rem;font-weight:500}
+.ticker{background:var(--primary-dark);padding:.45rem 1rem;font-size:.85rem;display:flex;align-items:center;gap:8px}
+.badge{background:var(--live);padding:2px 8px;border-radius:4px;font-weight:700;font-size:.75rem;white-space:nowrap}
+.wrap{max-width:1150px;margin:1.5rem auto;padding:0 1rem}
+.title{font-size:1.2rem;font-weight:800;margin:1.8rem 0 1rem;padding-right:10px;border-right:4px solid var(--primary);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.status-tag{font-size:.75rem;color:var(--primary);font-weight:500}
+.tabs{display:flex;gap:.5rem;margin-bottom:1.2rem;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.btn{background:var(--card);color:var(--muted);border:1px solid var(--border);padding:.5rem 1rem;border-radius:20px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap;transition:.2s}
+.btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s}
+.card:hover{border-color:var(--primary)}
+.m-top{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:.4rem;margin-bottom:.8rem}
+.live{color:var(--live);font-weight:700}
+.teams{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.92rem}
+.score{background:var(--bg);padding:.3rem .8rem;border-radius:6px;color:var(--primary);white-space:nowrap}
+.news-banner{width:100%;height:110px;border-radius:8px;margin-bottom:.8rem;display:flex;align-items:center;justify-content:center;font-size:2.4rem;background:linear-gradient(135deg,#064e3b,#0f172a);border:1px solid var(--border);position:relative}
+.cat-pill{position:absolute;top:8px;right:8px;background:rgba(15,23,42,.85);color:var(--primary);padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:700;border:1px solid var(--border)}
+.news-title{font-weight:700;font-size:1rem;margin-bottom:.5rem;line-height:1.4}
+.news-desc{color:var(--muted);font-size:.85rem;margin-bottom:.8rem}
+.news-footer{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border);padding-top:.5rem}
+.read-link{color:var(--primary);text-decoration:none;font-weight:700}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:.88rem}
+th,td{padding:.65rem .3rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted)}
+footer{background:var(--card);border-top:1px solid var(--border);text-align:center;padding:1.5rem;margin-top:3rem;color:var(--muted);font-size:.85rem}
 </style>
 </head>
 <body>
 
 <header>
-  <a href="#" class="logo">⚽ كورة لايف</a>
+  <a href="#" class="logo">⚽ كورة لايف الشاملة</a>
   <ul class="nav">
-    <li><a href="#m">المباريات</a></li>
-    <li><a href="#n">الأخبار</a></li>
-    <li><a href="#s">الترتيب</a></li>
+    <li><a href="#news-sec">الأخبار</a></li>
+    <li><a href="#matches-sec">المباريات</a></li>
+    <li><a href="#standings-sec">الترتيب</a></li>
   </ul>
 </header>
 
 <div class="ticker">
-  <span class="badge">عاجل</span>
-  <marquee direction="right">تغطية حية ومباشرة لأهم مباريات كرة القدم العالمية وجداول الترتيب المحدثة</marquee>
+  <span class="badge">تغطية حية</span>
+  <marquee direction="right">أخبار الدوريات الخمسة الكبرى • سوق الانتقالات واللاعبين • الأهداف • دوري أبطال أفريقيا • كأس الكونفدرالية • كأس آسيا للنخبة</marquee>
 </div>
 
 <div class="wrap">
-  <div class="title" id="m">
-    <span>مركز المباريات العالمية</span>
-    <span class="api-status" id="api-badge">جاري التحديث...</span>
+
+  <!-- قسم الأخبار الشامل والتلقائي -->
+  <div class="title" id="news-sec">
+    <span>📰 أخبار الكرة العالمية والقارية</span>
+    <span class="status-tag" id="news-status">جاري جلب أحدث الأخبار...</span>
+  </div>
+
+  <div class="tabs" id="news-tabs">
+    <button class="btn active" onclick="filterNews('all',this)">الكل</button>
+    <button class="btn" onclick="filterNews('europe',this)">الدوريات الخمسة الكبرى</button>
+    <button class="btn" onclick="filterNews('transfers',this)">الانتقالات واللاعبين</button>
+    <button class="btn" onclick="filterNews('goals',this)">الأهداف والملخصات</button>
+    <button class="btn" onclick="filterNews('africa',this)">أبطال أفريقيا والكونفدرالية</button>
+    <button class="btn" onclick="filterNews('asia',this)">كأس آسيا للنخبة</button>
+  </div>
+
+  <div class="grid" id="n-box"></div>
+
+  <!-- قسم المباريات العالمية -->
+  <div class="title" id="matches-sec">
+    <span>🏟️ مركز المباريات والنتائج</span>
+    <span class="status-tag" id="api-badge">جاري التحديث...</span>
   </div>
   <div class="tabs">
-    <button class="btn active" onclick="loadMatches('en',this)">الدوري الإنجليزي</button>
-    <button class="btn" onclick="loadMatches('es',this)">الدوري الإسباني</button>
+    <button class="btn active" onclick="loadMatches('en',this)">الإنجليزي</button>
+    <button class="btn" onclick="loadMatches('es',this)">الإسباني</button>
+    <button class="btn" onclick="loadMatches('it',this)">الإيطالي</button>
+    <button class="btn" onclick="loadMatches('de',this)">الألماني</button>
+    <button class="btn" onclick="loadMatches('fr',this)">الفرنسي</button>
   </div>
   <div class="grid" id="m-box"></div>
 
-  <div class="title" id="n">أحدث الأخبار الرياضية</div>
-  <div class="grid" id="n-box"></div>
-
-  <div class="title" id="s">جدول الترتيب</div>
+  <!-- قسم الترتيب -->
+  <div class="title" id="standings-sec"><span>🏆 ترتيب أبرز الدوريات</span></div>
   <div class="card">
     <table>
-      <thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>نقاط</th></tr></thead>
+      <thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>الدوري</th><th>نقاط</th></tr></thead>
       <tbody id="s-box"></tbody>
     </table>
   </div>
+
 </div>
 
+<footer>
+  <p>جميع الحقوق محفوظة © 2026 - كورة لايف | تغطية شاملة لكرة القدم في أوروبا وأفريقيا وآسيا</p>
+</footer>
+
 <script>
-const fallbackData = {
-  en: [
-    {l:"الدوري الإنجليزي",s:"مباشر 74'",live:true,h:"ليفربول",a:"مانشستر سيتي",r:"2 - 2"},
-    {l:"الدوري الإنجليزي",s:"انتهت",live:false,h:"أرسنال",a:"تشيلسي",r:"3 - 1"}
-  ],
-  es: [
-    {l:"الدوري الإسباني",s:"22:00",live:false,h:"ريال مدريد",a:"برشلونة",r:"VS"},
-    {l:"الدوري الإسباني",s:"انتهت",live:false,h:"أتلتيكو مدريد",a:"إشبيلية",r:"1 - 0"}
-  ]
-};
+// 1. قاعدة أخبار مصنفة شاملة (تعمل فوراً وتندمج مع الأخبار المجلوبة تلقائياً)
+let allNews = [
+  {cat:'europe', label:'الدوريات الخمسة الكبرى', icon:'🇪🇺⚽', title:'صراع مشتعل على صدارة الدوري الإنجليزي والإسباني في جولة نهاية الأسبوع', desc:'قمة مرتقبة تجمع كبار القارة الأوروبية وسط تقارب كبير في النقاط بين المتصدرين.', date:'تحديث مباشر', url:'#matches-sec'},
+  {cat:'transfers', label:'الانتقالات واللاعبين', icon:'✍️💼', title:'تحركات مبكرة لأندية أوروبا لضم أبرز نجوم خط الوسط والهجوم', desc:'تقارير صحفية تكشف عن رصد ميزانيات ضخمة لحسم صفقات من العيار الثقيل في الميركاتو.', date:'منذ ساعة', url:'#news-sec'},
+  {cat:'goals', label:'الأهداف والملخصات', icon:'🎯🔥', title:'شاهد ملخص وأهداف مواجهات دوري أبطال أوروبا وليلة الأهداف الغزيرة', desc:'تألق لافت للمهاجمين وتسجيل أهداف حاسمة في الدقائق الأخيرة من المباريات الكبرى.', date:'منذ ساعتين', url:'#matches-sec'},
+  {cat:'africa', label:'أبطال أفريقيا والكونفدرالية', icon:'🌍🏆', title:'مواجهات نارية في دور المجموعات لدوري أبطال أفريقيا وكأس الكونفدرالية', desc:'الأندية العربية والأفريقية ترفع شعار الفوز لحسم بطاقات التأهل المبكر للأدوار الإقصائية.', date:'اليوم', url:'#news-sec'},
+  {cat:'asia', label:'كأس آسيا للنخبة', icon:'🌏⚡', title:'إثارة كبيرة في منافسات كأس آسيا للنخبة وتألق لافت للنجوم المحترفين', desc:'صراع قوي بين أندية الشرق والغرب في البطولة القارية الأبرز على مستوى الأندية الآسيوية.', date:'اليوم', url:'#news-sec'},
+  {cat:'europe', label:'الدوري الإيطالي والألماني', icon:'🏟️🇮🇹', title:'منافسة تكتيكية رفيعة في الكالتشيو والبوندسليغا مع اقتراب الحسم', desc:'الأندية المنافسة تواصل حصد النقاط خارج الديار في سباق التأهل الأوروبي.', date:'اليوم', url:'#matches-sec'}
+];
 
-async function loadMatches(league, btn) {
-  if(btn){
-    document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-  const box = document.getElementById('m-box');
-  const badge = document.getElementById('api-badge');
-  
-  const urls = {
-    en: 'https://githubusercontent.com',
-    es: 'https://githubusercontent.com'
-  };
-
+// جلب أخبار رياضية عربية تلقائياً عبر RSS2JSON
+async function fetchLiveArabicNews() {
+  const statusEl = document.getElementById('news-status');
   try {
-    const res = await fetch(urls[league]);
+    // جلب خلاصة أخبار الرياضة من مصدر عربي مفتوح (الجزيرة رياضة / بي إن)
+    const rssUrl = encodeURIComponent('https://aljazeera.net');
+    const res = await fetch(`https://rss2json.com{rssUrl}`);
     const data = await res.json();
-    const matches = data.matches.slice(-6).reverse();
-    
-    if(matches.length > 0) {
-      badge.innerText = "● متصل بقاعدة النتائج العالمية";
-      box.innerHTML = matches.map(m => {
-        const score = (m.score && m.score.ft) ? `${m.score.ft[0]} - ${m.score.ft[1]}` : 'قريباً';
-        return `
-        <div class="card">
-          <div class="m-top">
-            <span>${data.name}</span>
-            <span>${m.date}</span>
-          </div>
-          <div class="teams">
-            <span>${m.team1}</span>
-            <span class="score">${score}</span>
-            <span>${m.team2}</span>
-          </div>
-        </div>`;
-      }).join('');
-    } else {
-      throw new Error("Empty");
-    }
-  } catch (e) {
-    badge.innerText = "● عرض النتائج المحدثة";
-    box.innerHTML = fallbackData[league].map(x=>`
-      <div class="card">
-        <div class="m-top"><span>${x.l}</span><span class="${x.live?'live':''}">${x.s}</span></div>
-        <div class="teams"><span>${x.h}</span><span class="score">${x.r}</span><span>${x.a}</span></div>
-      </div>`).join('');
-  }
-}
 
-const nData = [
-  {
-    t:"دوري الأبطال",
-    h:"ليلة كروية مثيرة في الأدوار الإقصائية لدوري أبطال أوروبا",
-    icon:"🏆⚽"
-  },
-  {
-    t:"الملاعب العالمية",
-    h:"استعدادات مكثفة للأندية الكبرى قبل انطلاق الجولات الحاسمة",
-    icon:"🏟️🔥"
-  }
-];
+    if (data && data.status === 'ok' && data.items && data.items.length > 0) {
+      const liveItems = data.items.slice(0, 8).map(item => {
+        const text = (item.title + ' ' + item.description);
+        let cat = 'europe';
+        let label = 'أخبار الكرة العالمية';
+        let icon = '⚽📰';
 
-document.getElementById('n-box').innerHTML = nData.map(x=>`
-  <div class="card">
-    <div class="news-banner">${x.icon}</div>
-    <div style="color:#10b981;font-size:.8rem;font-weight:700">${x.t}</div>
-    <div style="font-weight:700;margin-top:4px">${x.h}</div>
-  </div>`).join('');
+        if (text.includes('أفريقيا') || text.includes('الكونفدرالية') || text.includes('الأهلي') || text.includes('الترجي') || text.includes('الوداد') || text.includes('الجزائر')) {
+          cat = 'africa'; label = 'أبطال أفريقيا والكونفدرالية'; icon = '🌍🏆';
+        } else if (text.includes('آسيا') || text.includes('الهلال') || text.includes('النصر') || text.includes('الاتحاد') || text.includes('السد')) {
+          cat = 'asia'; label = 'كأس آسيا للنخبة'; icon = '🌏⚡';
+        } else if (text.includes('انتقال') || text.includes('صفقة') || text.includes('عقد') || text.includes('ميركاتو') || text.includes('لاعب')) {
+          cat = 'transfers'; label = 'الانتقالات واللاعبين'; icon = '✍️💼';
+        } else if (text.includes('هدف') || text.includes('أهداف') || text.includes('فوز') || text.includes('ملخص')) {
+          cat = 'goals'; label = 'الأهداف والملخصات'; icon = '🎯🔥';
+        }
 
-const sData = [
-  {p:1,t:"ليفربول",pl:28,pt:67},
-  {p:2,t:"أرسنال",pl:28,pt:64},
-  {p:3,t:"مانشستر سيتي",pl:28,pt:63},
-  {p:4,t:"ريال مدريد",pl:28,pt:62}
-];
+        // تنظيف الوصف من وسوم HTML
+        const cleanDesc = item.description.replace(/<[^>]*>?/gm, '').slice(0, 110) + '...';
+        return {
+          cat, label, icon,
+          title: item.title,
+          desc: cleanDesc,
 
-document.getElementById('s-box').innerHTML = sData.map(x=>`
-  <tr><td>${x.p}</td><td style="text-align:right;font-weight:700">${x.t}</td><td>${x.pl}</td><td style="color:#10b981;font-weight:700">${x.pt}</td></tr>`).join('');
-
-loadMatches('en');
-</script>
-</body>
-</html>
