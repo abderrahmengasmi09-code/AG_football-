@@ -8,4 +8,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Site
-        run: curl -s https://github.io > /dev/null
+        run: curl -s https://abderrahmengasmi09-code.github.io/AG_football-/ > /dev/null
