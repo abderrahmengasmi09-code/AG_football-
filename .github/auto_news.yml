@@ -1,0 +1,32 @@
+name: Auto Fetch Football News
+
+on:
+  schedule:
+    - cron: '0 * * * *' # يعمل تلقائياً كل ساعة
+  workflow_dispatch: # يسمح لك بتشغيله يدوياً متى شئت للتجربة
+
+permissions:
+  contents: write
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Run news fetcher
+        run: python fetch_news.py
+
+      - name: Commit and push updated news
+        run: |
+          git config --global user.name "AG_football Bot"
+          git config --global user.email "bot@agfootball.com"
+          git add news.json feed.xml
+          git commit -m "تحديث الأخبار تلقائياً" || exit 0
+          git push
