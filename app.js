@@ -149,6 +149,7 @@ fetch('news.json?t=' + Date.now())
         i: '⚽🔥',
         t: item.title,
         d: item.description,
+        u: item.source_link || 'https://github.io',
         img: item.image
       }));
       if (typeof showN === 'function') {
