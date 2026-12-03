@@ -13,12 +13,8 @@ SOURCES = [
     {"name": "beIN SPORTS", "lang": "ar", "url": P + "://google.com"},
     {"name": "winwin", "lang": "ar", "url": P + "://winwin.com"},
     {"name": "سكاي نيوز عربية", "lang": "ar", "url": P + "://skynewsarabia.com"},
-    {"name": "BBC Sport", "lang": "en", "url": P + "feeds.bbci.co.uk/sport/football/rss.xml"},
-    {"name": "Sky Sports", "lang": "en", "url": P + "://skysports.com"},
-    {"name": "MARCA الإسبانية", "lang": "es", "url": P + "e00-marca.uecdn.es/rss/futbol/primera-division.xml"},
-    {"name": "RMC Sport الفرنسية", "lang": "fr", "url": P + "://bfmtv.com"},
-    {"name": "Gazzetta الإيطالية", "lang": "it", "url": P + "www.gazzetta.it/rss/calcio.xml"},
-    {"name": "Kicker الألمانية", "lang": "de", "url": P + "newsfeed.kicker.de/news/fussball"}
+    {"name": "فرانس 24 رياضة", "lang": "ar", "url": P + "://france24.com"},
+    {"name": "الشرق الأوسط رياضة", "lang": "ar", "url": P + "://aawsat.com"}
 ]
 
 SITE_URL = P + "abderrahmengasmi09-code.github.io/AG_football-/"
