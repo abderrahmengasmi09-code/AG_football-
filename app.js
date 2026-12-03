@@ -138,3 +138,23 @@ showN('all');
 autoFetchEvents();
 showM('en');
 setInterval(autoFetchEvents, 300000);
+
+// جلب الأخبار التلقائية من الروبوت وتحديث الموقع فوراً
+fetch('news.json?t=' + Date.now())
+  .then(res => res.json())
+  .then(data => {
+    if (Array.isArray(data) && data.length > 0) {
+      news = data.map(item => ({
+        c: 'eu',
+        l: 'عاجل | ' + (item.date || 'الآن'),
+        i: '⚽🔥',
+        t: item.title,
+        d: item.description,
+        img: item.image
+      }));
+      if (typeof showN === 'function') {
+        showN('all');
+      }
+    }
+  })
+  .catch(() => console.log('Using fallback news'));
