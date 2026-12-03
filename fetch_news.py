@@ -3,9 +3,9 @@ import xml.etree.ElementTree as ET
 import json
 import html
 import re
-from datetime import datetime
+from datetime import datetime, timezone
+from email.utils import format_datetime
 
-# مصادر أخبار كرة القدم المفتوحة (RSS)
 RSS_SOURCES = [
     "https://winwin.com/rss",
     "https://skynewsarabia.com/rss/sport.xml"
@@ -29,12 +29,11 @@ def fetch_articles():
                 xml_data = response.read()
                 root = ET.fromstring(xml_data)
                 
-                for item in root.findall('.//item')[:6]:
+                for item in root.findall('.//item')[:3]:
                     title = clean_text(item.findtext('title'))
-                    desc = clean_text(item.findtext('description'))[:160] + "..."
+                    desc = clean_text(item.findtext('description'))[:100] + "..."
                     link = item.findtext('link') or SITE_URL
                     
-                    # البحث عن صورة الخبر
                     img_url = DEFAULT_IMAGE
                     enclosure = item.find('enclosure')
                     if enclosure is not None and enclosure.get('url'):
@@ -50,7 +49,7 @@ def fetch_articles():
                             "description": desc,
                             "image": img_url,
                             "source_link": link,
-                            "date": datetime.utcnow().strftime("%Y-%m-%d %H:%M")
+                            "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
                         })
         except Exception as e:
             print(f"Error fetching {url}: {e}")
@@ -61,23 +60,24 @@ def update_files(articles):
     if not articles:
         return
 
-    # 1. تحديث ملف news.json لعرض الأخبار في الموقع
     with open("news.json", "w", encoding="utf-8") as f:
         json.dump(articles, f, ensure_ascii=False, indent=2)
 
-    # 2. تحديث ملف feed.xml للنشر التلقائي على منصة X عبر IFTTT
+    now_rfc = format_datetime(datetime.now(timezone.utc))
     rss_items = ""
-    for idx, art in enumerate(articles):
+    for art in articles:
         safe_title = html.escape(art['title'])
-        status_text = html.escape(f"🚨 {art['title']} ⚽🔥\n\n{art['description']}\n\n#كرة_القدم #أخبار_الرياضة #AG_football")
+        short_title = art['title'][:110]
+        status_text = html.escape(f"🚨 {short_title} ⚽🔥\n\n#كرة_القدم #أخبار_الرياضة #AG_football")
         safe_img = html.escape(art['image'])
-        guid = f"{SITE_URL}#auto_{hash(art['title'])}"
+        guid = f"{SITE_URL}#post_{abs(hash(art['title']))}"
         
         rss_items += f"""
   <item>
     <title>{safe_title}</title>
     <link>{SITE_URL}</link>
     <description>{status_text}</description>
+    <pubDate>{now_rfc}</pubDate>
     <enclosure url="{safe_img}" type="image/jpeg" />
     <guid>{guid}</guid>
   </item>"""
@@ -97,4 +97,3 @@ def update_files(articles):
 if __name__ == "__main__":
     news = fetch_articles()
     update_files(news)
-    print(f"Updated {len(news)} articles successfully.")
