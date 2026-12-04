@@ -96,7 +96,7 @@ def update_files(articles):
     # تحديث ملف feed.xml الموحد للنشر التلقائي على X وفيسبوك وتيك توك مستقبلاً
     now_rfc = format_datetime(datetime.now(timezone.utc))
     rss_items = ""
-        social_items = [a for a in articles if not ("ملخص" in a['title'] and "هدف" not in a['title'] and "أهداف" not in a['title'])]
+    social_items = [a for a in articles if not ("ملخص" in a['title'] and "هدف" not in a['title'] and "أهداف" not in a['title'])]
     for art in social_items[:3]:
         safe_title = html.escape(art['title'])
         short_title = art['title'][:105]
