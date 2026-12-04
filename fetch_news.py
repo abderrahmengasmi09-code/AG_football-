@@ -33,6 +33,8 @@ def detect_category(title):
         return "arab"
     if any(k in title for k in ["انتقال", "صفقة", "رسميا", "مفاوضات", "تعاقد", "يرحل", "ينضم"]):
         return "tr"
+    if any(k in title for k in ["كأس الاتحاد", "كأس الملك", "كأس فرنسا", "الدوري الأوروبي", "المؤتمر الأوروبي", "يوروبا ليغ"]):
+        return "cups"
     if any(k in title for k in ["أبطال إفريقيا", "الكونفدرالية", "أبطال أوروبا", "الشامبيونزليج"]):
         return "caf"
     if any(k in title for k in ["هدف", "أهداف", "ملخص", "لقطات", "شاهد", "فيديو"]):
