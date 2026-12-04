@@ -8,14 +8,30 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 
 P = "https://"
+G_RSS = P + "news.google." + "com/rss/search?q="
 
-# نفس المصادر الرسمية الخمسة التي اخترناها سابقاً دون تغيير
+# تغطية شاملة لكل ما تنشره شبكة beIN SPORTS في كرة القدم فقط
 SOURCES = [
-    {"name": "beIN SPORTS", "url": P + "://google.com"},
-    {"name": "winwin", "url": P + "://winwin.com"},
-    {"name": "سكاي نيوز عربية", "url": P + "://skynewsarabia.com"},
-    {"name": "فرانس 24 رياضة", "url": P + "://france24.com"},
-    {"name": "الشرق الأوسط رياضة", "url": P + "://aawsat.com"}
+    {
+        "name": "beIN SPORTS | أخبار كرة القدم",
+        "url": G_RSS + urllib.parse.quote("site:beinsports.com كرة القدم") + "&hl=ar&gl=EG&ceid=EG:ar"
+    },
+    {
+        "name": "beIN SPORTS | اللاعبين والمدربين",
+        "url": G_RSS + urllib.parse.quote("site:beinsports.com لاعب OR مدرب OR تصريحات") + "&hl=ar&gl=EG&ceid=EG:ar"
+    },
+    {
+        "name": "beIN SPORTS | الأندية والمنتخبات",
+        "url": G_RSS + urllib.parse.quote("site:beinsports.com نادي OR منتخب OR بطولة") + "&hl=ar&gl=EG&ceid=EG:ar"
+    },
+    {
+        "name": "beIN SPORTS | الانتقالات الرسمية",
+        "url": G_RSS + urllib.parse.quote("site:beinsports.com انتقالات OR صفقة OR رسميا") + "&hl=ar&gl=EG&ceid=EG:ar"
+    },
+    {
+        "name": "beIN SPORTS | أهداف وملخصات",
+        "url": G_RSS + urllib.parse.quote("site:beinsports.com أهداف OR هدف OR ملخص") + "&hl=ar&gl=EG&ceid=EG:ar"
+    }
 ]
 
 SITE_URL = P + "abderrahmengasmi09-code.github.io/AG_football-/"
@@ -28,65 +44,58 @@ def clean_text(raw_html):
     text = re.sub(r'<.*?>', '', raw_html or "")
     return html.unescape(text).strip()
 
-def detect_category(title):
-    if any(k in title for k in ["صلاح", "محرز", "حكيمي", "مرموش", "بن رحمة", "دياز", "محترف", "عربي"]):
-        return "arab"
-    if any(k in title for k in ["انتقال", "صفقة", "رسميا", "مفاوضات", "تعاقد", "يرحل", "ينضم"]):
-        return "tr"
-    if any(k in title for k in ["كأس الاتحاد", "كأس الملك", "كأس فرنسا", "الدوري الأوروبي", "المؤتمر الأوروبي", "يوروبا ليغ"]):
-        return "cups"
-    if any(k in title for k in ["أبطال إفريقيا", "الكونفدرالية", "أبطال أوروبا", "الشامبيونزليج"]):
-        return "caf"
-    if any(k in title for k in ["هدف", "أهداف", "ملخص", "لقطات", "شاهد", "فيديو"]):
-        return "vid"
-    return "eu"
+def extract_image(item):
+    enclosure = item.find('enclosure')
+    if enclosure is not None and enclosure.get('url'):
+        return enclosure.get('url')
+    media = item.find('{http://yahoo.com}content')
+    if media is not None and media.get('url'):
+        return media.get('url')
+    raw_desc = item.findtext('description') or ""
+    img_match = re.search(r'<img[^>]+src="([^">]+)"', raw_desc)
+    if img_match:
+        return img_match.group(1)
+    return DEFAULT_IMAGE
 
 def fetch_articles():
     articles = []
+    seen_titles = set()
     headers = {'User-Agent': 'Mozilla/5.0'}
     
     for src in SOURCES:
         try:
-            clean_u = src["url"].replace("://://", "://")
-            req = urllib.request.Request(clean_u, headers=headers)
-
+            req = urllib.request.Request(src["url"], headers=headers)
             with urllib.request.urlopen(req, timeout=15) as response:
                 xml_data = response.read()
                 root = ET.fromstring(xml_data)
                 
-                for item in root.findall('.//item')[:4]:
-                    title = clean_text(item.findtext('title'))
-                    desc = clean_text(item.findtext('description'))
+                for item in root.findall('.//item')[:6]:
+                    raw_title = clean_text(item.findtext('title'))
+                    title = re.sub(r'\s*-\s*beIN SPORTS.*$', '', raw_title).strip()
                     
-                    # عرض الأخبار العربية فقط ومنع أي لغة أخرى
-                    if not is_arabic(title):
+                    if not is_arabic(title) or title in seen_titles:
                         continue
+                    seen_titles.add(title)
                     
-                    if len(desc) < 25 or desc == title:
-                        desc = f"تغطية خاصة من {src['name']}: {title}. تابعوا كافة التفاصيل والتحديثات اللحظية مباشرة على موقع AG_football."
+                    desc = clean_text(item.findtext('description'))
+                    if len(desc) < 25 or title in desc:
+                        desc = f"تغطية حصرية من شبكة beIN SPORTS: {title}. تابعوا كافة التفاصيل والصور ولقطات الأهداف مباشرة على موقع AG_football."
                     
-                    img_url = DEFAULT_IMAGE
-                    enclosure = item.find('enclosure')
-                    if enclosure is not None and enclosure.get('url'):
-                        img_url = enclosure.get('url')
-                    else:
-                        media = item.find('{http://yahoo.com}content')
-                        if media is not None and media.get('url'):
-                            img_url = media.get('url')
+                    img_url = extract_image(item)
+                    yt_search = urllib.parse.quote("beIN SPORTS " + title)
                     
                     articles.append({
-                        "source": src["name"],
-                        "cat": detect_category(title),
+                        "source": "beIN SPORTS",
                         "title": title,
                         "description": desc,
                         "image": img_url,
-                        "video_query": urllib.parse.quote(title + " أهداف ملخص"),
+                        "video_query": yt_search,
                         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
                     })
         except Exception as e:
             print(f"Error fetching {src['name']}: {e}")
             
-    return articles[:15]
+    return articles[:20]
 
 def update_files(articles):
     if not articles:
@@ -95,16 +104,16 @@ def update_files(articles):
     with open("news.json", "w", encoding="utf-8") as f:
         json.dump(articles, f, ensure_ascii=False, indent=2)
 
-    # تحديث ملف feed.xml الموحد للنشر التلقائي على X وفيسبوك وتيك توك مستقبلاً
     now_rfc = format_datetime(datetime.now(timezone.utc))
     rss_items = ""
     social_items = [a for a in articles if not ("ملخص" in a['title'] and "هدف" not in a['title'] and "أهداف" not in a['title'])]
+    
     for art in social_items[:3]:
         safe_title = html.escape(art['title'])
         short_title = art['title'][:105]
-        status_text = html.escape(f"🚨 {short_title} ⚽🔥\n📰 المصدر: {art['source']}\n\n#كرة_القدم #أخبار_الرياضة #AG_football")
+        status_text = html.escape(f"🚨 {short_title} ⚽🔥\n📺 المصدر: beIN SPORTS\n\n#beINSPORTS #كرة_القدم #AG_football")
         safe_img = html.escape(art['image'])
-        guid = f"{SITE_URL}#post_{abs(hash(art['title']))}"
+        guid = f"{SITE_URL}#bein_{abs(hash(art['title']))}"
         
         rss_items += f"""
   <item>
@@ -119,9 +128,9 @@ def update_files(articles):
     rss_content = f"""<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:media="http://yahoo.com">
 <channel>
-  <title>AG_football | كورة لايف الشاملة</title>
+  <title>AG_football | أخبار كرة القدم - beIN SPORTS</title>
   <link>{SITE_URL}</link>
-  <description>تغطية لحظية لأهم أخبار كرة القدم العالمية والعربية</description>{rss_items}
+  <description>تغطية لحظية شاملة لكل ما تنشره شبكة beIN SPORTS في كرة القدم</description>{rss_items}
 </channel>
 </rss>"""
 
