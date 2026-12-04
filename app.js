@@ -135,9 +135,9 @@ document.getElementById('s-box').innerHTML = [
 
 // تشغيل النظام التلقائي وتحديثه كل 5 دقائق أثناء تصفح الزائر
 showN('all');
-autoFetchEvents();
+//autoFetchEvents();
 showM('en');
-setInterval(autoFetchEvents, 300000);
+//setInterval(autoFetchEvents, 300000);
 
 (function initAGFootballPro() {
   const P = "https://";
@@ -244,9 +244,9 @@ setInterval(autoFetchEvents, 300000);
     .then(data => {
       if (Array.isArray(data) && data.length > 0) {
         allArticles = data;
-        const ticker = document.querySelector('marquee') || document.querySelector('.ticker-content');
+                const ticker = document.querySelector('marquee, .ticker-content, #ticker, .breaking-news');
         if (ticker) {
-          ticker.textContent = '🔴 عاجل: ' + data.slice(0, 6).map(a => a.title).join('  ⚽  ');
+          ticker.innerHTML = '🔴 عاجل: ' + data.slice(0, 6).map(a => a.title).join(' &nbsp;&nbsp;⚽&nbsp;&nbsp; ');
         }
         injectContinentalMatches();
         renderDirectNews();
