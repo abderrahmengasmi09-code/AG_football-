@@ -2,10 +2,9 @@ const P = "https://";
 const YT = P + "www.youtube." + "com/results?search_query=";
 
 let allArticles = [];
-let currentFilter = 'all';
 let currentSearch = '';
 
-// 1. بيانات المباريات (الدوريات الكبرى + البطولات القارية + الكؤوس الأوروبية والمحلية)
+// بيانات المباريات
 const matchesData = {
   en: [
     { comp: "الدوري الإنجليزي الممتاز", t1: "ليفربول", t2: "مانشستر سيتي", time: "20:30", status: "قمة الجولة" },
@@ -16,15 +15,13 @@ const matchesData = {
     { comp: "كأس ملك إسبانيا", t1: "أتلتيكو مدريد", t2: "أتلتيك بيلباو", time: "21:30", status: "كأس الملك" }
   ],
   it: [
-    { comp: "الدوري الإيطالي", t1: "إنتر ميلان", t2: "يوفنتوس", time: "21:45", status: "ديربي إيطاليا" },
-    { comp: "الدوري الإيطالي", t1: "ميلان", t2: "نابولي", time: "19:00", status: "قمة" }
+    { comp: "الدوري الإيطالي", t1: "إنتر ميلان", t2: "يوفنتوس", time: "21:45", status: "ديربي إيطاليا" }
   ],
   de: [
     { comp: "الدوري الألماني", t1: "بايرن ميونخ", t2: "بوروسيا دورتموند", time: "19:30", status: "الكلاسيكير" }
   ],
   fr: [
-    { comp: "الدوري الفرنسي", t1: "باريس سان جيرمان", t2: "مارسيليا", time: "21:45", status: "لو كلاسيك" },
-    { comp: "كأس فرنسا", t1: "موناكو", t2: "ليل", time: "20:00", status: "كأس فرنسا" }
+    { comp: "الدوري الفرنسي", t1: "باريس سان جيرمان", t2: "مارسيليا", time: "21:45", status: "لو كلاسيك" }
   ],
   cups: [
     { comp: "كأس الاتحاد الإنجليزي", t1: "مواجهات الأدوار الإقصائية", t2: "أندية إنجلترا", time: "محدث", status: "رسمي" },
@@ -42,7 +39,7 @@ const matchesData = {
   ]
 };
 
-// 2. بيانات الترتيب (ترتيب الدوريات للأندية + الترتيب العالمي للمنتخبات FIFA)
+// بيانات الترتيب
 const standingsTabs = {
   clubs: [
     { rank: "1", team: "ليفربول / آرسنال", info: "الدوري الإنجليزي الممتاز", pts: "الصدارة" },
@@ -65,59 +62,42 @@ const standingsTabs = {
   ]
 };
 
-// 3. عرض الأخبار مباشرة بالعربية بدون زر "التفاصيل"
-window.showN = function(cat, btn) {
-  currentFilter = cat || 'all';
-  if (btn) {
-    document.querySelectorAll('#n-tabs .btn, .ag-extra-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
+// عرض جميع أخبار كرة القدم من beIN SPORTS مباشرة
+window.showN = function() {
   const box = document.getElementById('n-box');
   if (!box) return;
 
   const filtered = allArticles.filter(item => {
     const isArabic = /[\u0600-\u06FF]/.test(item.title);
     if (!isArabic) return false;
-
-    const matchSearch = !currentSearch ||
+    return !currentSearch ||
       item.title.toLowerCase().includes(currentSearch) ||
       item.description.toLowerCase().includes(currentSearch);
-    if (!matchSearch) return false;
-
-    if (currentFilter === 'all') return true;
-    if (currentFilter === 'gl') return item.cat === 'vid' || /هدف|أهداف|ملخص|لقطات/.test(item.title);
-    if (currentFilter === 'tr') return item.cat === 'tr' || /انتقال|صفقة|مفاوضات|رسميا/.test(item.title);
-    if (currentFilter === 'arab') return item.cat === 'arab' || /صلاح|محرز|حكيمي|مرموش|بن رحمة|دياز/.test(item.title);
-    if (currentFilter === 'cups') return item.cat === 'cups' || /كأس الاتحاد|كأس الملك|كأس فرنسا|الدوري الأوروبي|المؤتمر/.test(item.title);
-    if (currentFilter === 'af') return item.cat === 'caf' || /إفريقيا|الكونفدرالية|أبطال أوروبا/.test(item.title);
-    return item.cat === currentFilter;
   });
 
   if (filtered.length === 0) {
-    box.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;padding:1.5rem;">جاري تحديث أخبار هذا القسم...</div>';
+    box.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;padding:1.5rem;">جاري جلب أحدث أخبار كرة القدم من beIN SPORTS...</div>';
     return;
   }
 
   box.innerHTML = filtered.map(item => `
     <div class="card" style="padding:1rem;display:flex;flex-direction:column;gap:.6rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:#94a3b8;">
-        <span style="background:#064e3b;color:#34d399;padding:2px 8px;border-radius:6px;font-weight:bold;">📰 ${item.source}</span>
+        <span style="background:#3b0764;color:#e9d5ff;padding:3px 10px;border-radius:6px;font-weight:bold;">📺 beIN SPORTS</span>
         <span>🕒 ${item.date}</span>
       </div>
-      ${item.image ? `<img src="${item.image}" alt="" style="width:100%;height:160px;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">` : ''}
-      <h3 style="font-size:1rem;color:#f8fafc;line-height:1.5;">${item.title}</h3>
-      <p style="font-size:.88rem;color:#cbd5e1;line-height:1.7;background:#0f172a;padding:.8rem;border-radius:8px;border-right:3px solid #10b981;">
+      ${item.image ? `<img src="${item.image}" alt="" style="width:100%;height:175px;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">` : ''}
+      <h3 style="font-size:1.05rem;color:#f8fafc;line-height:1.5;">${item.title}</h3>
+      <p style="font-size:.88rem;color:#cbd5e1;line-height:1.7;background:#0f172a;padding:.8rem;border-radius:8px;border-right:3px solid #9333ea;">
         ${item.description}
       </p>
-      <a href="${YT + item.video_query}" target="_blank" style="background:#ef4444;color:#fff;text-align:center;padding:.5rem;border-radius:8px;text-decoration:none;font-size:.82rem;font-weight:bold;margin-top:auto;">
-        ▶️ شاهد الأهداف واللقطات بالفيديو
+      <a href="${YT + item.video_query}" target="_blank" style="background:#ef4444;color:#fff;text-align:center;padding:.55rem;border-radius:8px;text-decoration:none;font-size:.85rem;font-weight:bold;margin-top:auto;">
+        ▶️ شاهد الأهداف واللقطات بالفيديو (beIN SPORTS)
       </a>
     </div>
   `).join('');
 };
 
-// 4. عرض المباريات
 window.showM = function(league, btn) {
   if (btn) {
     btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
@@ -142,7 +122,6 @@ window.showM = function(league, btn) {
   `).join('');
 };
 
-// 5. عرض جدول الترتيب (الأندية + الترتيب العالمي للمنتخبات)
 window.showS = function(type, btn) {
   if (btn) {
     btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
@@ -161,35 +140,40 @@ window.showS = function(type, btn) {
   `).join('');
 };
 
-// 6. حقن الأزرار الإضافية وشريط البحث
-function enhanceUI() {
-  const tabs = document.getElementById('n-tabs');
-  if (tabs && !document.getElementById('ag-arab-btn')) {
-    const arabBtn = document.createElement('button');
-    arabBtn.id = 'ag-arab-btn';
-    arabBtn.className = 'btn ag-extra-btn';
-    arabBtn.textContent = '🌟 المحترفين العرب';
-    arabBtn.onclick = function() { showN('arab', this); };
-    tabs.insertBefore(arabBtn, tabs.children[1]);
-
-    const cupsBtn = document.createElement('button');
-    cupsBtn.className = 'btn ag-extra-btn';
-    cupsBtn.textContent = '🏆 الكؤوس واليوروبا ليغ والمؤتمر';
-    cupsBtn.onclick = function() { showN('cups', this); };
-    tabs.appendChild(cupsBtn);
-
-    const searchInput = document.createElement('input');
-    searchInput.type = 'text';
-    searchInput.placeholder = '🔍 ابحث عن لاعب عربي، كأس الملك، الاتحاد الإنجليزي، الدوري الأوروبي...';
-    searchInput.style.cssText = 'width:100%;padding:.75rem 1rem;margin-bottom:1rem;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:.9rem;';
-    searchInput.addEventListener('input', (e) => {
-      currentSearch = e.target.value.trim().toLowerCase();
-      showN(currentFilter);
-    });
-    tabs.parentNode.insertBefore(searchInput, tabs);
+function setupCleanNewsSection() {
+  // 1. تغيير عنوان القسم إلى "أخبار كرة القدم" فقط
+  const nTitle = document.getElementById('n');
+  if (nTitle) {
+    nTitle.innerHTML = '<h2>⚽ أخبار كرة القدم</h2><span class="badge" style="background:#581c87;color:#f3e8ff;">beIN SPORTS مباشر</span>';
   }
 
-  // إضافة أزرار الكؤوس المحلية والبطولات الأوروبية والإفريقية لقسم المباريات
+  // 2. حذف جميع خانات وأزرار قسم الأخبار واستبدالها بمربع بحث بسيط فقط
+  const tabs = document.getElementById('n-tabs');
+  if (tabs) {
+    tabs.innerHTML = `
+      <input type="text" id="ag-news-search" placeholder="🔍 ابحث في أخبار كرة القدم، اللاعبين، المدربين، الانتقالات..." 
+        style="width:100%;padding:.75rem 1rem;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:.9rem;">
+    `;
+    document.getElementById('ag-news-search').addEventListener('input', (e) => {
+      currentSearch = e.target.value.trim().toLowerCase();
+      showN();
+    });
+  }
+
+  // 3. توجيه رابط "الأخبار" في القائمة العلوية إلى صفحة الأخبار الرسمية للموقع (#n)
+  document.querySelectorAll('nav a, header a').forEach(link => {
+    if (link.textContent.trim() === 'الأخبار') {
+      link.setAttribute('href', '#n');
+      link.onclick = function(e) {
+        e.preventDefault();
+        const target = document.getElementById('n');
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+        showN();
+      };
+    }
+  });
+
+  // 4. أزرار المباريات والترتيب
   const mTabs = document.querySelector('#m + .tabs');
   if (mTabs && !document.getElementById('ag-cups-m-btn')) {
     const cupsMBtn = document.createElement('button');
@@ -225,9 +209,8 @@ function enhanceUI() {
   }
 }
 
-// 7. تشغيل الموقع وتحديث الشريط العلوي بالعربية
 function startSite() {
-  enhanceUI();
+  setupCleanNewsSection();
   showM('en');
   showS('clubs');
 
@@ -237,19 +220,20 @@ function startSite() {
       if (Array.isArray(data) && data.length > 0) {
         allArticles = data;
 
+        // عرض أحدث الأخبار الفعلية في الشريط العلوي المتحرك
         const ticker = document.querySelector('.ticker');
         if (ticker) {
-          const headlines = data
+          const latestHeadlines = data
             .filter(a => /[\u0600-\u06FF]/.test(a.title))
-            .slice(0, 6)
+            .slice(0, 8)
             .map(a => a.title)
-            .join('  ⚽  ');
-          if (headlines) {
-            ticker.innerHTML = `<span class="badge">عاجل</span> <marquee direction="right" scrollamount="5" style="vertical-align:middle;width:85%;">${headlines}</marquee>`;
+            .join('   ⚽   ');
+          if (latestHeadlines) {
+            ticker.innerHTML = `<span class="badge" style="background:#dc2626;">أحدث الأخبار</span> <marquee direction="right" scrollamount="5" style="vertical-align:middle;width:82%;">${latestHeadlines}</marquee>`;
           }
         }
 
-        showN('all');
+        showN();
       }
     })
     .catch(err => console.error('Error:', err));
