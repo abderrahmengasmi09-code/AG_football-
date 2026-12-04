@@ -10,7 +10,6 @@ from email.utils import format_datetime
 P = "https://"
 G_RSS = P + "news.google." + "com/rss/search?q="
 
-# تغطية شاملة لكل ما تنشره شبكة beIN SPORTS في كرة القدم فقط
 SOURCES = [
     {
         "name": "beIN SPORTS | أخبار كرة القدم",
@@ -44,23 +43,37 @@ def clean_text(raw_html):
     text = re.sub(r'<.*?>', '', raw_html or "")
     return html.unescape(text).strip()
 
-def extract_image(item):
-    enclosure = item.find('enclosure')
-    if enclosure is not None and enclosure.get('url'):
-        return enclosure.get('url')
-    media = item.find('{http://yahoo.com}content')
-    if media is not None and media.get('url'):
-        return media.get('url')
-    raw_desc = item.findtext('description') or ""
-    img_match = re.search(r'<img[^>]+src="([^">]+)"', raw_desc)
-    if img_match:
-        return img_match.group(1)
+def get_real_article_image(article_url, headers):
+    # الدخول لرابط الخبر لاستخراج الصورة الأصلية للخبر (og:image)
+    try:
+        req = urllib.request.Request(article_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=8) as res:
+            page_html = res.read().decode('utf-8', errors='ignore')
+            og_img = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', page_html, re.I)
+            if not og_img:
+                og_img = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', page_html, re.I)
+            if og_img and og_img.group(1).startswith("http"):
+                return og_img.group(1)
+    except Exception:
+        pass
     return DEFAULT_IMAGE
+
+def get_dynamic_button_label(title):
+    # تحديد نص زر الفيديو بذكاء حسب محتوى الخبر
+    if any(w in title for w in ["هدف", "أهداف", "ملخص", "مباراة", "فوز", "تعادل", "هزيمة", "دوري", "كأس"]):
+        return "▶️ شاهد أهداف ولقطات المباراة بالفيديو"
+    if any(w in title for w in ["تصريح", "تصريحات", "مؤتمر", "مدرب", "يؤكد", "يكشف", "رسالة"]):
+        return "▶️ شاهد التصريحات واللقطات بالفيديو"
+    if any(w in title for w in ["إصابة", "عملية", "جراحة", "غياب", "فحوصات", "تعافي"]):
+        return "▶️ شاهد تفاصيل وتغطية الخبر بالفيديو"
+    if any(w in title for w in ["انتقال", "صفقة", "رسميا", "تعاقد", "مفاوضات", "رحيل"]):
+        return "▶️ شاهد تفاصيل الصفقة بالفيديو"
+    return "▶️ شاهد تغطية الخبر بالفيديو (beIN SPORTS)"
 
 def fetch_articles():
     articles = []
     seen_titles = set()
-    headers = {'User-Agent': 'Mozilla/5.0'}
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
     
     for src in SOURCES:
         try:
@@ -69,9 +82,10 @@ def fetch_articles():
                 xml_data = response.read()
                 root = ET.fromstring(xml_data)
                 
-                for item in root.findall('.//item')[:6]:
+                for item in root.findall('.//item')[:4]:
                     raw_title = clean_text(item.findtext('title'))
                     title = re.sub(r'\s*-\s*beIN SPORTS.*$', '', raw_title).strip()
+                    article_link = item.findtext('link') or ""
                     
                     if not is_arabic(title) or title in seen_titles:
                         continue
@@ -79,9 +93,10 @@ def fetch_articles():
                     
                     desc = clean_text(item.findtext('description'))
                     if len(desc) < 25 or title in desc:
-                        desc = f"تغطية حصرية من شبكة beIN SPORTS: {title}. تابعوا كافة التفاصيل والصور ولقطات الأهداف مباشرة على موقع AG_football."
+                        desc = f"تغطية حصرية من شبكة beIN SPORTS: {title}. تابعوا كافة التفاصيل والتحديثات الفورية على موقع AG_football."
                     
-                    img_url = extract_image(item)
+                    # جلب الصورة الحقيقية الخاصة بهذا الخبر تحديداً
+                    img_url = get_real_article_image(article_link, headers) if article_link else DEFAULT_IMAGE
                     yt_search = urllib.parse.quote("beIN SPORTS " + title)
                     
                     articles.append({
@@ -89,13 +104,14 @@ def fetch_articles():
                         "title": title,
                         "description": desc,
                         "image": img_url,
+                        "btn_label": get_dynamic_button_label(title),
                         "video_query": yt_search,
                         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
                     })
         except Exception as e:
             print(f"Error fetching {src['name']}: {e}")
             
-    return articles[:20]
+    return articles[:16]
 
 def update_files(articles):
     if not articles:
