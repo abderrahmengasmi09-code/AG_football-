@@ -2,9 +2,7 @@ const P = "https://";
 const YT = P + "www.youtube." + "com/results?search_query=";
 
 let allArticles = [];
-let currentSearch = '';
 
-// بيانات المباريات
 const matchesData = {
   en: [
     { comp: "الدوري الإنجليزي الممتاز", t1: "ليفربول", t2: "مانشستر سيتي", time: "20:30", status: "قمة الجولة" },
@@ -39,7 +37,6 @@ const matchesData = {
   ]
 };
 
-// بيانات الترتيب
 const standingsTabs = {
   clubs: [
     { rank: "1", team: "ليفربول / آرسنال", info: "الدوري الإنجليزي الممتاز", pts: "الصدارة" },
@@ -62,18 +59,12 @@ const standingsTabs = {
   ]
 };
 
-// عرض جميع أخبار كرة القدم من beIN SPORTS مباشرة
+// عرض الأخبار بصورها الخاصة وبزر فيديو يتغير حسب الخبر
 window.showN = function() {
   const box = document.getElementById('n-box');
   if (!box) return;
 
-  const filtered = allArticles.filter(item => {
-    const isArabic = /[\u0600-\u06FF]/.test(item.title);
-    if (!isArabic) return false;
-    return !currentSearch ||
-      item.title.toLowerCase().includes(currentSearch) ||
-      item.description.toLowerCase().includes(currentSearch);
-  });
+  const filtered = allArticles.filter(item => /[\u0600-\u06FF]/.test(item.title));
 
   if (filtered.length === 0) {
     box.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;padding:1.5rem;">جاري جلب أحدث أخبار كرة القدم من beIN SPORTS...</div>';
@@ -86,13 +77,13 @@ window.showN = function() {
         <span style="background:#3b0764;color:#e9d5ff;padding:3px 10px;border-radius:6px;font-weight:bold;">📺 beIN SPORTS</span>
         <span>🕒 ${item.date}</span>
       </div>
-      ${item.image ? `<img src="${item.image}" alt="" style="width:100%;height:175px;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">` : ''}
+      ${item.image ? `<img src="${item.image}" alt="" style="width:100%;height:185px;object-fit:cover;border-radius:8px;" onerror="this.src='madrid.jpg'">` : ''}
       <h3 style="font-size:1.05rem;color:#f8fafc;line-height:1.5;">${item.title}</h3>
       <p style="font-size:.88rem;color:#cbd5e1;line-height:1.7;background:#0f172a;padding:.8rem;border-radius:8px;border-right:3px solid #9333ea;">
         ${item.description}
       </p>
       <a href="${YT + item.video_query}" target="_blank" style="background:#ef4444;color:#fff;text-align:center;padding:.55rem;border-radius:8px;text-decoration:none;font-size:.85rem;font-weight:bold;margin-top:auto;">
-        ▶️ شاهد الأهداف واللقطات بالفيديو (beIN SPORTS)
+        ${item.btn_label || '▶️ شاهد تغطية الخبر بالفيديو (beIN SPORTS)'}
       </a>
     </div>
   `).join('');
@@ -141,26 +132,19 @@ window.showS = function(type, btn) {
 };
 
 function setupCleanNewsSection() {
-  // 1. تغيير عنوان القسم إلى "أخبار كرة القدم" فقط
+  // 1. عنوان القسم: أخبار كرة القدم فقط
   const nTitle = document.getElementById('n');
   if (nTitle) {
     nTitle.innerHTML = '<h2>⚽ أخبار كرة القدم</h2><span class="badge" style="background:#581c87;color:#f3e8ff;">beIN SPORTS مباشر</span>';
   }
 
-  // 2. حذف جميع خانات وأزرار قسم الأخبار واستبدالها بمربع بحث بسيط فقط
+  // 2. حذف خانة البحث وجميع الأزرار من قسم الأخبار بالكامل
   const tabs = document.getElementById('n-tabs');
   if (tabs) {
-    tabs.innerHTML = `
-      <input type="text" id="ag-news-search" placeholder="🔍 ابحث في أخبار كرة القدم، اللاعبين، المدربين، الانتقالات..." 
-        style="width:100%;padding:.75rem 1rem;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:.9rem;">
-    `;
-    document.getElementById('ag-news-search').addEventListener('input', (e) => {
-      currentSearch = e.target.value.trim().toLowerCase();
-      showN();
-    });
+    tabs.remove();
   }
 
-  // 3. توجيه رابط "الأخبار" في القائمة العلوية إلى صفحة الأخبار الرسمية للموقع (#n)
+  // 3. توجيه رابط "الأخبار" في القائمة العلوية إلى قسم الأخبار الرسمي (#n)
   document.querySelectorAll('nav a, header a').forEach(link => {
     if (link.textContent.trim() === 'الأخبار') {
       link.setAttribute('href', '#n');
@@ -220,7 +204,6 @@ function startSite() {
       if (Array.isArray(data) && data.length > 0) {
         allArticles = data;
 
-        // عرض أحدث الأخبار الفعلية في الشريط العلوي المتحرك
         const ticker = document.querySelector('.ticker');
         if (ticker) {
           const latestHeadlines = data
