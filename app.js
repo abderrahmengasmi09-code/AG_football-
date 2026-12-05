@@ -66,33 +66,32 @@ window.showN = function() {
   const box = document.getElementById('n-box');
   if (!box) return;
 
-  const filtered = allArticles.filter(item => /[\u0600-\u06FF]/.test(item.title));
+  window.showN = function() {
+  const box = document.getElementById('n-box');
+  if (!box) return;
 
+  const filtered = allArticles.filter(item => /[\u0600-\u06FF]/.test(item.title));
   if (filtered.length === 0) {
-    box.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;padding:1.5rem;">جاري جلب أحدث أخبار كرة القدم من beIN SPORTS...</div>';
+    box.innerHTML = '<div class="card" style="text-align:center;padding:1.5rem;">جاري تحميل الأخبار...</div>';
     return;
   }
 
   box.innerHTML = filtered.map(item => `
-    <div class="card" style="padding:1rem;display:flex;flex-direction:column;gap:.65rem;">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:#94a3b8;">
-        <span style="background:#3b0764;color:#e9d5ff;padding:3px 10px;border-radius:6px;font-weight:bold;">📺 beIN SPORTS</span>
+    <div class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:.75rem;">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#94a3b8;">
+        <span>📺 ${item.source}</span>
         <span>🕒 ${item.date}</span>
       </div>
-      ${item.image ? `<img src="${item.image}" alt="${item.title}" style="width:100%;height:195px;object-fit:cover;border-radius:10px;border:1px solid #1e293b;" onerror="this.style.display='none'">` : ''} 
-      <h3 style="font-size:1.05rem;color:#f8fafc;line-height:1.5;">${item.title}</h3>
-      <p style="font-size:.88rem;color:#cbd5e1;line-height:1.7;background:#0f172a;padding:.8rem;border-radius:8px;border-right:3px solid #9333ea;">
-        ${item.description}
-      </p>
-      <a href="${YT + item.video_query}" target="_blank" class="ag-hot-btn">
-        ${item.btn_label || '⚡🎬 حصرياً! شاهد تفاصيل ولقطات الخبر بالفيديو الآن 🔥⚽'}
+      <h3 style="font-size:1.05rem;color:#fff;line-height:1.5;margin:0;">${item.title}</h3>
+      <p style="font-size:.9rem;color:#cbd5e1;line-height:1.6;margin:0;">${item.description}</p>
+      <a href="${YT + item.video_query}" target="_blank" style="color:#38bdf8;font-weight:bold;font-size:.88rem;text-decoration:underline;display:inline-block;">
+        ${item.btn_label || '▶️ اضغط هنا لمشاهدة اللقطات والفيديو'}
       </a>
+      <img src="${item.image}" alt="${item.title}" style="width:100%;height:190px;object-fit:cover;border-radius:8px;margin-top:4px;" onerror="this.src='${P}https://unsplash.com'">
     </div>
   `).join('');
 };
 
-window.showM = function(league, btn) {
-  if (btn) {
     btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
