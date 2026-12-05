@@ -59,7 +59,6 @@ const standingsTabs = {
   ]
 };
 
-// حقن حركات الشريط الدوار المستمر وتصميم الزر الأحمر الجذاب
 const agStyle = document.createElement('style');
 agStyle.textContent = `
   .ag-ticker-wrap { display: flex; align-items: center; overflow: hidden; white-space: nowrap; width: 100%; gap: 10px; }
@@ -83,9 +82,7 @@ agStyle.textContent = `
     margin-top: auto;
     box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    transition: transform .2s, box-shadow .2s;
   }
-  .ag-hot-btn:active { transform: scale(0.97); }
 `;
 document.head.appendChild(agStyle);
 
@@ -225,3 +222,8 @@ function startSite() {
 
   fetch('news.json?t=' + Date.now())
     .then(res => res.json())
+    .then(data => {
+      if (Array.isArray(data) && data.length > 0) {
+        allArticles = data;
+
+        const ticker = document.querySelector('.ticker');
