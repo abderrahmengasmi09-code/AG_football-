@@ -60,32 +60,8 @@ const standingsTabs = {
 };
 
 const agStyle = document.createElement('style');
-agStyle.textContent = `
-  .ag-ticker-wrap { display: flex; align-items: center; overflow: hidden; white-space: nowrap; width: 100%; gap: 10px; }
-  .ag-ticker-badge { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: .8rem; flex-shrink: 0; z-index: 2; }
-  .ag-ticker-track { display: inline-block; padding-right: 100%; animation: ag-scroll-rtl 32s linear infinite; font-weight: bold; font-size: .9rem; color: #fff; }
-  .ag-ticker-wrap:hover .ag-ticker-track { animation-play-state: paused; }
-  @keyframes ag-scroll-rtl {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-  }
-  .ag-hot-btn {
-    display: block;
-    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-    color: #fff;
-    text-align: center;
-    padding: .75rem 1rem;
-    border-radius: 10px;
-    text-decoration: none;
-    font-size: .88rem;
-    font-weight: bold;
-    margin-top: auto;
-    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-`;
+agStyle.textContent = ".ag-ticker-wrap{display:flex;align-items:center;overflow:hidden;white-space:nowrap;width:100%;gap:10px}.ag-ticker-badge{background:#dc2626;color:#fff;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:.8rem;flex-shrink:0;z-index:2}.ag-ticker-track{display:inline-block;padding-right:100%;animation:ag-scroll-rtl 32s linear infinite;font-weight:bold;font-size:.9rem;color:#fff}.ag-ticker-wrap:hover .ag-ticker-track{animation-play-state:paused}@keyframes ag-scroll-rtl{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}.ag-hot-btn{display:block;background:linear-gradient(135deg,#ef4444 0%,#b91c1c 100%);color:#fff;text-align:center;padding:.75rem 1rem;border-radius:10px;text-decoration:none;font-size:.88rem;font-weight:bold;margin-top:auto;box-shadow:0 4px 15px rgba(239,68,68,.4);border:1px solid rgba(255,255,255,.2)}";
 document.head.appendChild(agStyle);
-
 window.showN = function() {
   const box = document.getElementById('n-box');
   if (!box) return;
@@ -207,10 +183,7 @@ function setupCleanNewsSection() {
     const sTabs = document.createElement('div');
     sTabs.id = 'ag-s-tabs';
     sTabs.className = 'tabs';
-    sTabs.innerHTML = `
-      <button class="btn active" onclick="showS('clubs', this)">🛡️ ترتيب الدوريات للأندية</button>
-      <button class="btn" onclick="showS('fifa', this)">🌐 الترتيب العالمي للمنتخبات (FIFA)</button>
-    `;
+    sTabs.innerHTML = '<button class="btn active" onclick="showS(\'clubs\', this)">🛡️ ترتيب الدوريات للأندية</button><button class="btn" onclick="showS(\'fifa\', this)">🌐 الترتيب العالمي للمنتخبات (FIFA)</button>';
     sTitle.parentNode.insertBefore(sTabs, sTitle.nextSibling);
   }
 }
@@ -227,3 +200,21 @@ function startSite() {
         allArticles = data;
 
         const ticker = document.querySelector('.ticker');
+        if (ticker) {
+          const latestHeadlines = data
+            .filter(a => /[\u0600-\u06FF]/.test(a.title))
+            .slice(0, 8)
+            .map(a => '🔥 ' + a.title)
+            .join('   ⚽   ');
+          if (latestHeadlines) {
+            ticker.innerHTML = '<div class="ag-ticker-wrap"><span class="ag-ticker-badge">🔴 أحدث الأخبار</span><div class="ag-ticker-track">' + latestHeadlines + '</div></div>';
+          }
+        }
+
+        showN();
+      }
+    })
+    .catch(err => console.error('Error:', err));
+}
+
+startSite();
