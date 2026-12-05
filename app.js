@@ -59,7 +59,36 @@ const standingsTabs = {
   ]
 };
 
-// عرض الأخبار بصورها الخاصة وبزر فيديو يتغير حسب الخبر
+// حقن حركات الشريط الدوار المستمر وتصميم الزر الأحمر الجذاب
+const agStyle = document.createElement('style');
+agStyle.textContent = `
+  .ag-ticker-wrap { display: flex; align-items: center; overflow: hidden; white-space: nowrap; width: 100%; gap: 10px; }
+  .ag-ticker-badge { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: .8rem; flex-shrink: 0; z-index: 2; }
+  .ag-ticker-track { display: inline-block; padding-right: 100%; animation: ag-scroll-rtl 32s linear infinite; font-weight: bold; font-size: .9rem; color: #fff; }
+  .ag-ticker-wrap:hover .ag-ticker-track { animation-play-state: paused; }
+  @keyframes ag-scroll-rtl {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .ag-hot-btn {
+    display: block;
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    color: #fff;
+    text-align: center;
+    padding: .75rem 1rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: bold;
+    margin-top: auto;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .ag-hot-btn:active { transform: scale(0.97); }
+`;
+document.head.appendChild(agStyle);
+
 window.showN = function() {
   const box = document.getElementById('n-box');
   if (!box) return;
@@ -72,18 +101,18 @@ window.showN = function() {
   }
 
   box.innerHTML = filtered.map(item => `
-    <div class="card" style="padding:1rem;display:flex;flex-direction:column;gap:.6rem;">
+    <div class="card" style="padding:1rem;display:flex;flex-direction:column;gap:.65rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:#94a3b8;">
         <span style="background:#3b0764;color:#e9d5ff;padding:3px 10px;border-radius:6px;font-weight:bold;">📺 beIN SPORTS</span>
         <span>🕒 ${item.date}</span>
       </div>
-      ${item.image ? `<img src="${item.image}" alt="" style="width:100%;height:185px;object-fit:cover;border-radius:8px;" onerror="this.src='madrid.jpg'">` : ''}
+      ${item.image ? `<img src="${item.image}" alt="${item.title}" style="width:100%;height:195px;object-fit:cover;border-radius:10px;border:1px solid #1e293b;" onerror="this.src='madrid.jpg'">` : ''}
       <h3 style="font-size:1.05rem;color:#f8fafc;line-height:1.5;">${item.title}</h3>
       <p style="font-size:.88rem;color:#cbd5e1;line-height:1.7;background:#0f172a;padding:.8rem;border-radius:8px;border-right:3px solid #9333ea;">
         ${item.description}
       </p>
-      <a href="${YT + item.video_query}" target="_blank" style="background:#ef4444;color:#fff;text-align:center;padding:.55rem;border-radius:8px;text-decoration:none;font-size:.85rem;font-weight:bold;margin-top:auto;">
-        ${item.btn_label || '▶️ شاهد تغطية الخبر بالفيديو (beIN SPORTS)'}
+      <a href="${YT + item.video_query}" target="_blank" class="ag-hot-btn">
+        ${item.btn_label || '⚡🎬 حصرياً! شاهد تفاصيل ولقطات الخبر بالفيديو الآن 🔥⚽'}
       </a>
     </div>
   `).join('');
@@ -132,19 +161,16 @@ window.showS = function(type, btn) {
 };
 
 function setupCleanNewsSection() {
-  // 1. عنوان القسم: أخبار كرة القدم فقط
   const nTitle = document.getElementById('n');
   if (nTitle) {
     nTitle.innerHTML = '<h2>⚽ أخبار كرة القدم</h2><span class="badge" style="background:#581c87;color:#f3e8ff;">beIN SPORTS مباشر</span>';
   }
 
-  // 2. حذف خانة البحث وجميع الأزرار من قسم الأخبار بالكامل
   const tabs = document.getElementById('n-tabs');
   if (tabs) {
     tabs.remove();
   }
 
-  // 3. توجيه رابط "الأخبار" في القائمة العلوية إلى قسم الأخبار الرسمي (#n)
   document.querySelectorAll('nav a, header a').forEach(link => {
     if (link.textContent.trim() === 'الأخبار') {
       link.setAttribute('href', '#n');
@@ -157,7 +183,6 @@ function setupCleanNewsSection() {
     }
   });
 
-  // 4. أزرار المباريات والترتيب
   const mTabs = document.querySelector('#m + .tabs');
   if (mTabs && !document.getElementById('ag-cups-m-btn')) {
     const cupsMBtn = document.createElement('button');
@@ -200,26 +225,3 @@ function startSite() {
 
   fetch('news.json?t=' + Date.now())
     .then(res => res.json())
-    .then(data => {
-      if (Array.isArray(data) && data.length > 0) {
-        allArticles = data;
-
-        const ticker = document.querySelector('.ticker');
-        if (ticker) {
-          const latestHeadlines = data
-            .filter(a => /[\u0600-\u06FF]/.test(a.title))
-            .slice(0, 8)
-            .map(a => a.title)
-            .join('   ⚽   ');
-          if (latestHeadlines) {
-            ticker.innerHTML = `<span class="badge" style="background:#dc2626;">أحدث الأخبار</span> <marquee direction="right" scrollamount="5" style="vertical-align:middle;width:82%;">${latestHeadlines}</marquee>`;
-          }
-        }
-
-        showN();
-      }
-    })
-    .catch(err => console.error('Error:', err));
-}
-
-startSite();
