@@ -84,7 +84,7 @@ document.head.appendChild(agStyle);
       <a href="${YT + item.video_query}" target="_blank" style="color:#38bdf8;font-weight:bold;font-size:.88rem;text-decoration:underline;display:inline-block;">
         ${item.btn_label || '▶️ اضغط هنا لمشاهدة اللقطات والفيديو'}
       </a>
-      <img src="${item.image}" alt="${item.title}" style="width:100%;height:190px;object-fit:cover;border-radius:8px;margin-top:4px;" onerror="this.src='${P}https://unsplash.com'">
+      <img src="${item.image}" style="width:100%;height:190px;object-fit:cover;border-radius:8px;">
     </div>
   `).join('');
 };
