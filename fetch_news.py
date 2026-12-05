@@ -9,6 +9,7 @@ from email.utils import format_datetime
 
 P = "https://"
 G_RSS = P + "news.google." + "com/rss/search?q="
+BING_IMG = P + "www.bing." + "com/images/search?q="
 
 SOURCES = [
     {
@@ -43,32 +44,33 @@ def clean_text(raw_html):
     text = re.sub(r'<.*?>', '', raw_html or "")
     return html.unescape(text).strip()
 
-def get_real_article_image(article_url, headers):
-    # الدخول لرابط الخبر لاستخراج الصورة الأصلية للخبر (og:image)
+def get_match_photo(title, headers):
+    # البحث عن صورة حقيقية من المباراة أو اللاعب عبر beIN SPORTS وتجاهل شعار غوغل
     try:
-        req = urllib.request.Request(article_url, headers=headers)
+        query = urllib.parse.quote(title + " beIN SPORTS")
+        search_url = BING_IMG + query + "&first=1"
+        req = urllib.request.Request(search_url, headers=headers)
         with urllib.request.urlopen(req, timeout=8) as res:
-            page_html = res.read().decode('utf-8', errors='ignore')
-            og_img = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', page_html, re.I)
-            if not og_img:
-                og_img = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', page_html, re.I)
-            if og_img and og_img.group(1).startswith("http"):
-                return og_img.group(1)
+            page = res.read().decode('utf-8', errors='ignore')
+            imgs = re.findall(r'murl&quot;:&quot;(https?://[^&]+?\.(?:jpg|jpeg|png|webp))', page, re.I)
+            for img in imgs:
+                if "google" not in img.lower() and "gstatic" not in img.lower() and "logo" not in img.lower():
+                    return img
     except Exception:
         pass
     return DEFAULT_IMAGE
 
-def get_dynamic_button_label(title):
-    # تحديد نص زر الفيديو بذكاء حسب محتوى الخبر
+def get_exciting_button(title):
+    # عبارات مشوقة وجذابة بالإيموجيات حسب نوع الخبر
     if any(w in title for w in ["هدف", "أهداف", "ملخص", "مباراة", "فوز", "تعادل", "هزيمة", "دوري", "كأس"]):
-        return "▶️ شاهد أهداف ولقطات المباراة بالفيديو"
+        return "🔥⚽ لا تفوّت الإثارة! شاهد ملخص وأهداف المباراة الآن 🎬✨"
     if any(w in title for w in ["تصريح", "تصريحات", "مؤتمر", "مدرب", "يؤكد", "يكشف", "رسالة"]):
-        return "▶️ شاهد التصريحات واللقطات بالفيديو"
+        return "🎙️🔥 تصريحات نارية! شاهد اللقاء الكامل بالفيديو الآن 👀🎥"
     if any(w in title for w in ["إصابة", "عملية", "جراحة", "غياب", "فحوصات", "تعافي"]):
-        return "▶️ شاهد تفاصيل وتغطية الخبر بالفيديو"
+        return "🚨🏥 آخر التطورات! شاهد تفاصيل الحالة بالفيديو الآن 📹⚡"
     if any(w in title for w in ["انتقال", "صفقة", "رسميا", "تعاقد", "مفاوضات", "رحيل"]):
-        return "▶️ شاهد تفاصيل الصفقة بالفيديو"
-    return "▶️ شاهد تغطية الخبر بالفيديو (beIN SPORTS)"
+        return "✍️💣 صفقة الموسم! شاهد كواليس وتفاصيل الانتقال بالفيديو 🔥🎬"
+    return "⚡🎬 حصرياً! شاهد تفاصيل ولقطات الخبر بالفيديو الآن 🔥⚽"
 
 def fetch_articles():
     articles = []
@@ -85,7 +87,6 @@ def fetch_articles():
                 for item in root.findall('.//item')[:4]:
                     raw_title = clean_text(item.findtext('title'))
                     title = re.sub(r'\s*-\s*beIN SPORTS.*$', '', raw_title).strip()
-                    article_link = item.findtext('link') or ""
                     
                     if not is_arabic(title) or title in seen_titles:
                         continue
@@ -93,10 +94,9 @@ def fetch_articles():
                     
                     desc = clean_text(item.findtext('description'))
                     if len(desc) < 25 or title in desc:
-                        desc = f"تغطية حصرية من شبكة beIN SPORTS: {title}. تابعوا كافة التفاصيل والتحديثات الفورية على موقع AG_football."
+                        desc = f"تغطية حصرية من شبكة beIN SPORTS: {title}. تابعوا كافة التفاصيل والصور ولقطات اللقاء مباشرة على موقع AG_football."
                     
-                    # جلب الصورة الحقيقية الخاصة بهذا الخبر تحديداً
-                    img_url = get_real_article_image(article_link, headers) if article_link else DEFAULT_IMAGE
+                    img_url = get_match_photo(title, headers)
                     yt_search = urllib.parse.quote("beIN SPORTS " + title)
                     
                     articles.append({
@@ -104,7 +104,7 @@ def fetch_articles():
                         "title": title,
                         "description": desc,
                         "image": img_url,
-                        "btn_label": get_dynamic_button_label(title),
+                        "btn_label": get_exciting_button(title),
                         "video_query": yt_search,
                         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
                     })
