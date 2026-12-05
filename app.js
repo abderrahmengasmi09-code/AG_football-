@@ -183,7 +183,7 @@ function setupCleanNewsSection() {
     const sTabs = document.createElement('div');
     sTabs.id = 'ag-s-tabs';
     sTabs.className = 'tabs';
-    sTabs.innerHTML = '<button class="btn active" onclick="showS(\'clubs\', this)">🛡️ ترتيب الدوريات للأندية</button><button class="btn" onclick="showS(\'fifa\', this)">🌐 الترتيب العالمي للمنتخبات (FIFA)</button>';
+    sTabs.innerHTML = `<button class="btn active" onclick="showS('clubs', this)">🛡️ ترتيب الدوريات للأندية</button><button class="btn" onclick="showS('fifa', this)">🌐 الترتيب العالمي للمنتخبات (FIFA)</button>`;
     sTitle.parentNode.insertBefore(sTabs, sTitle.nextSibling);
   }
 }
