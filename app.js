@@ -79,7 +79,7 @@ window.showN = function() {
         <span style="background:#3b0764;color:#e9d5ff;padding:3px 10px;border-radius:6px;font-weight:bold;">📺 beIN SPORTS</span>
         <span>🕒 ${item.date}</span>
       </div>
-      ${item.image ? `<img src="${item.image}" alt="${item.title}" style="width:100%;height:195px;object-fit:cover;border-radius:10px;border:1px solid #1e293b;" onerror="this.style.display='none'"> 
+      ${item.image ? `<img src="${item.image}" alt="${item.title}" style="width:100%;height:195px;object-fit:cover;border-radius:10px;border:1px solid #1e293b;" onerror="this.style.display='none'">` : ''} 
       <h3 style="font-size:1.05rem;color:#f8fafc;line-height:1.5;">${item.title}</h3>
       <p style="font-size:.88rem;color:#cbd5e1;line-height:1.7;background:#0f172a;padding:.8rem;border-radius:8px;border-right:3px solid #9333ea;">
         ${item.description}
