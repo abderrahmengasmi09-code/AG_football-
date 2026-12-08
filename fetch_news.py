@@ -102,6 +102,42 @@ def main():
     print(f"Saved {len(news)} articles")
     for a in news[:5]:
         print(a["date"], "|", a["title"][:50], "|", a["image"][:60])
+    import html
+    from datetime import datetime, timezone
+    from email.utils import format_datetime
+
+    P = "https://"
+    SITE_URL = P + "abderrahmengasmi09-code.github.io/AG_football-/"
+    now_rfc = format_datetime(datetime.now(timezone.utc))
+    rss_items = ""
+    for art in news[:3]:
+        safe_title = html.escape(art["title"])
+        short_title = art["title"][:105]
+        status_text = html.escape(f"🚨 {short_title} ⚽🔥\n📺 المصدر: beIN SPORTS\n\n#beINSPORTS #كرة_القدم #AG_football")
+        safe_img = html.escape(art.get("image") or (SITE_URL + "madrid.jpg"))
+        guid = f"{SITE_URL}#bein_{abs(hash(art['title']))}"
+        rss_items += f"""
+  <item>
+    <title>{safe_title}</title>
+    <link>{SITE_URL}</link>
+    <description>{status_text}</description>
+    <pubDate>{now_rfc}</pubDate>
+    <enclosure url="{safe_img}" type="image/jpeg" />
+    <guid>{guid}</guid>
+  </item>"""
+
+    rss_content = f"""<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:media="http://yahoo.com">
+<channel>
+  <title>AG_football | أخبار كرة القدم</title>
+  <link>{SITE_URL}</link>
+  <description>تغطية لحظية لأهم أخبار كرة القدم من beIN SPORTS</description>{rss_items}
+</channel>
+</rss>"""
+
+    with open("feed.xml", "w", encoding="utf-8") as f:
+        f.write(rss_content)
+    print("Updated feed.xml for X/IFTTT")
 
 
 if __name__ == "__main__":
