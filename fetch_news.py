@@ -1,104 +1,108 @@
+"""يجلب أخبار كرة القدم وصورها مباشرة من موقع beIN SPORTS العربي ويكتبها في news.json."""
 import urllib.request
 import urllib.parse
-import xml.etree.ElementTree as ET
 import json
 import html
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-P = "https://"
-G_RSS = P + "news.google." + "com/rss/search?q="
-IMG_SEARCH = P + "www.bing." + "com/images/search?q="
+BASE = "https://www.beinsports.com"
+PAGES = [BASE + "/ar-mena/", BASE + "/ar-mena/" + urllib.parse.quote("كرة-القدم")]
+FOOTBALL = "/ar-mena/" + "كرة-القدم" + "/"
+MAX_ARTICLES = 15
+OUTPUT = "news.json"
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
 
-SOURCES = [
-    G_RSS + urllib.parse.quote("site:beinsports.com كرة القدم") + "&hl=ar&gl=EG&ceid=EG:ar",
-    G_RSS + urllib.parse.quote("site:beinsports.com لاعب OR مدرب OR انتقالات") + "&hl=ar&gl=EG&ceid=EG:ar",
-    G_RSS + urllib.parse.quote("site:beinsports.com أهداف OR ملخص OR مباراة") + "&hl=ar&gl=EG&ceid=EG:ar"
-]
 
-# صورة ملعب كرة قدم احتياطية مضمونة من Unsplash في حال تعذر جلب صورة الخبر
-SAFE_STADIUM_IMG = P + "https://unsplash.com"
+def get(url):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=20) as res:
+        return res.read().decode("utf-8", errors="ignore")
 
-def is_arabic(text):
-    return bool(re.search(r'[\u0600-\u06FF]', text or ""))
 
-def clean_text(raw_html):
-    text = re.sub(r'<.*?>', '', raw_html or "")
-    return html.unescape(text).strip()
+def meta(page, prop):
+    for pat in (rf'<meta[^>]+(?:property|name)="{re.escape(prop)}"[^>]+content="([^"]*)"',
+                rf'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="{re.escape(prop)}"'):
+        m = re.search(pat, page, re.I)
+        if m:
+            return html.unescape(m.group(1)).strip()
+    return ""
 
-def get_news_photo(title, used_images, headers):
-    try:
-        clean_q = re.sub(r'[^\w\s\u0600-\u06FF]', ' ', title)
-        words = " ".join(clean_q.split()[:5])
-        query = urllib.parse.quote(words + " كرة قدم")
-        url = IMG_SEARCH + query + "&first=1"
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=8) as res:
-            page = res.read().decode('utf-8', errors='ignore')
-            imgs = re.findall(r'murl&quot;:&quot;(https?://[^&]+?\.(?:jpg|jpeg|webp))', page, re.I)
-            blocked = ["google", "gstatic", "logo", "icon", "avatar", "svg"]
-            for img in imgs:
-                low = img.lower()
-                if img not in used_images and not any(b in low for b in blocked):
-                    used_images.add(img)
-                    return img
-    except Exception:
-        pass
-    return SAFE_STADIUM_IMG
 
-def get_video_link_text(title):
-    if any(w in title for w in ["هدف", "أهداف", "ملخص", "مباراة", "فوز", "تعادل", "هزيمة"]):
-        return "▶️ اضغط هنا لمشاهدة أهداف وملخص المباراة بالفيديو"
-    if any(w in title for w in ["تصريح", "تصريحات", "مؤتمر", "مدرب", "يؤكد"]):
-        return "▶️ اضغط هنا لمشاهدة التصريحات واللقاء بالفيديو"
-    return "▶️ اضغط هنا لمشاهدة تفاصيل ولقطات الخبر بالفيديو"
-
-def fetch_articles():
-    articles = []
-    seen_titles = set()
-    used_images = set()
-    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
-    
-    for url in SOURCES:
+def article_links():
+    links = []
+    for page_url in PAGES:
         try:
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=15) as response:
-                xml_data = response.read()
-                root = ET.fromstring(xml_data)
-                
-                for item in root.findall('.//item')[:5]:
-                    raw_title = clean_text(item.findtext('title'))
-                    title = re.sub(r'\s*-\s*beIN SPORTS.*$', '', raw_title).strip()
-                    
-                    if not is_arabic(title) or len(title) < 15 or title in ["الرئيسية", "كرة القدم", "أخبار"]:
-                        continue
-                    if title in seen_titles:
-                        continue
-                    seen_titles.add(title)
-                    
-                    desc = clean_text(item.findtext('description'))
-                    if len(desc) < 25 or title in desc:
-                        desc = f"تغطية حصرية من شبكة beIN SPORTS: {title}. تابعوا كافة التفاصيل والصور ولقطات اللقاء مباشرة على موقع AG_football."
-                    
-                    img_url = get_news_photo(title, used_images, headers)
-                    yt_search = urllib.parse.quote("beIN SPORTS " + title)
-                    
-                    articles.append({
-                        "source": "beIN SPORTS",
-                        "title": title,
-                        "description": desc,
-                        "image": img_url,
-                        "btn_label": get_video_link_text(title),
-                        "video_query": yt_search,
-                        "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
-                    })
+            page = get(page_url)
         except Exception as e:
-            print(f"Error: {e}")
-            
-    return articles[:15]
+            print(f"Error {page_url}: {e}")
+            continue
+        for href in re.findall(r'href="(/ar-mena/[^"#?]+)"', page):
+            path = urllib.parse.unquote(html.unescape(href))
+            if path.startswith(FOOTBALL) and path.count("/") >= 4 and path not in links:
+                links.append(path)
+    return links
+
+
+def article_date(path, page):
+    m = re.search(r'"datePublished"\s*:\s*"([^"]+)"', page)
+    if m:
+        try:
+            raw = re.sub(r"\.(\d{6})\d*", r".\1", m.group(1).replace("Z", "+00:00"))
+            return datetime.fromisoformat(raw).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M")
+        except ValueError:
+            pass
+    m = re.search(r"(\d{4}-\d{2}-\d{2})$", path)
+    if m:
+        return m.group(1) + " 00:00"
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+
+
+def read_article(path):
+    url = BASE + urllib.parse.quote(path)
+    try:
+        page = get(url)
+    except Exception as e:
+        print(f"Error {path}: {e}")
+        return None
+    title = meta(page, "og:title") or meta(page, "twitter:title")
+    title = re.sub(r"\s*[|\-–]\s*beIN SPORTS.*$", "", title, flags=re.I).strip()
+    image = meta(page, "og:image") or meta(page, "twitter:image")
+    if not title or not re.search(r"[\u0600-\u06ff]", title) or not image.startswith("http"):
+        return None  # لا صورة أصلية = لا خبر، بدون صور احتياطية
+    return {
+        "title": title,
+        "description": meta(page, "og:description") or meta(page, "description"),
+        "image": image,
+        "source": "beIN SPORTS",
+        "date": article_date(path, page),
+        "url": url,
+        "video_query": urllib.parse.quote(title + " beIN SPORTS"),
+        "btn_label": "▶️ مشاهدة الفيديو",
+    }
+
+
+def main():
+    links = article_links()
+    print(f"Found {len(links)} football links")
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        items = [a for a in pool.map(read_article, links[:40]) if a]
+    seen, news = set(), []
+    for a in sorted(items, key=lambda a: a["date"], reverse=True):
+        if a["title"] not in seen:
+            seen.add(a["title"])
+            news.append(a)
+    news = news[:MAX_ARTICLES]
+    if not news:
+        print("No articles found; keeping existing news.json")
+        return
+    with open(OUTPUT, "w", encoding="utf-8") as f:
+        json.dump(news, f, ensure_ascii=False, indent=2)
+    print(f"Saved {len(news)} articles")
+    for a in news[:5]:
+        print(a["date"], "|", a["title"][:50], "|", a["image"][:60])
+
 
 if __name__ == "__main__":
-    news = fetch_articles()
-    if news:
-        with open("news.json", "w", encoding="utf-8") as f:
-            json.dump(news, f, ensure_ascii=False, indent=2)
+    main()
